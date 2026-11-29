@@ -59,7 +59,8 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 
 - **Joueur banni et jeton valide** : le `game-service` ne contacte pas le `player-service`, un joueur banni garde un jeton valide dans le `game-service` jusqu'à son expiration (1 heure). Limite acceptée et documentée (`docs/lot2/jwt-et-bannissement.md`), vérifiée par L2-53.
 - **Information cachée côté IA** : L2-38 prouve que la vue donnée aux joueurs ne contient jamais les disques cachés ; il ne prouve pas directement l'entrée de la stratégie de l'IA.
-- **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie n'a pas de scénario dédié ; son enregistrement dans l'historique relève du lot 3.
+- **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie, et son affichage « Abandon » dans l'historique du tableau de bord, n'ont pas de scénario dédié ; le classement général relève du lot 3.
+- **Historique du tableau de bord** : le scénario L2-55 vérifie la liste des parties ouvertes ; l'historique et les statistiques calculés à partir des parties terminées n'ont pas de scénario dédié.
 - **Rafraîchissement du front** : pendant L2-60, la fenêtre privée de TestB restée en arrière-plan n'a pas affiché la fin de partie avant rechargement. Cause non établie, à retester avec la fenêtre au premier plan avant d'ouvrir une issue.
 - **Performance** : mesures relevées le 20/11/2026, avant la fusion complète du lot ; elles portent surtout sur le `player-service`, le front-end et les routes `/ping` et `/whoami`, sur un ordinateur portable avec tous les services sur la même machine. Aucun test de charge sur les routes de jeu.
 - **Joueur inactif** : pas de délai par tour au lot 2, donc pas de test.
