@@ -125,7 +125,7 @@ Lecture : les routes de lecture tiennent plus de 5 000 requêtes par seconde et 
 
 **Aucune anomalie bloquante n'a été trouvée** : aucune issue GitHub n'a été ouverte à ce titre. Observations :
 - **Nom trompeur de `targetPlayerId`.** Dans `MoveRequest`, ce champ attend l'identifiant du **participant** (le siège), pas l'identifiant du joueur. Le nom prête à confusion. Pas de correction demandée pour ce lot.
-- **Rafraîchissement du front (à confirmer).** Pendant L2-60, la fenêtre privée de TestB, restée en arrière-plan, n'a pas affiché la fin de partie avant rechargement. La cause (mise en pause des fenêtres en arrière-plan par le navigateur ou rafraîchissement automatique de la table) n'est pas établie. À retester avec la fenêtre au premier plan avant d'ouvrir une issue.
+- **Rafraîchissement de la table.** Pendant L2-60, la fenêtre de TestB n'a pas affiché la fin de partie avant rechargement. La lecture du code (`game.html`) l'explique : la table se recharge toutes les 3 secondes uniquement quand ce n'est pas le tour du joueur (et pas pendant une animation, un panneau ouvert ou une saisie). La fenêtre de TestB affichait « À toi de jouer » alors que ses coups avaient été envoyés par le script d'aide au jeu, donc elle ne se rechargeait pas. Comportement voulu, pas d'anomalie : un joueur qui joue lui-même depuis sa fenêtre voit sa page se mettre à jour.
 - **Écart plan et code.** Le plan, écrit avant le code, citait des noms provisoires de coups (`PLACE`, `FLIP`, `WITHDRAW`) ; les noms réels de l'API sont `PLACE_DISC`, `REVEAL` et `PASS`. Les requêtes réellement envoyées pendant les tests utilisent les noms réels.
 
 ## 7. Limites et suites

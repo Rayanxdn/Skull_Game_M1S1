@@ -1,6 +1,6 @@
 # Architecture du projet Skull – Lots 1 et 2
 
-Document rédigé par Zakraf Rania (tests et documentation). Il décrit l'architecture telle qu'elle existe à la fin du Lot 2 (version du 29/11/2026) et ce qui a été vérifié lors des tests. Les points marqués « à confirmer » sont à valider avec l'auteur du code concerné. Les passages propres au Lot 2 sont repérés par « (Lot 2) ».
+Document rédigé par Zakraf Rania (tests et documentation). Il décrit l'architecture telle qu'elle existe à la fin du Lot 2 (version du 29/11/2026) et ce qui a été vérifié lors des tests. Les points encore ouverts sont listés en section 11. Les passages propres au Lot 2 sont repérés par « (Lot 2) ».
 
 ## 1. Vue d'ensemble
 
@@ -93,6 +93,7 @@ Le front-end est une application **Spring Boot** distincte, qui génère des pag
 | Table de jeu (Lot 2) | Écran de partie, actions du joueur, bouton « Signaler » près d'un adversaire |
 | Administration | Page réservée aux administrateurs : bannir et débannir un joueur |
 
+- **Rafraîchissement** (Lot 2) : le front recharge ses pages lui-même, sans WebSocket. La salle d'attente se recharge toutes les 4 secondes ; la table de jeu toutes les 3 secondes quand ce n'est pas le tour du joueur (pas pendant une animation, un panneau ouvert ou une saisie).
 - Les pages protégées passent par un intercepteur d'authentification : un visiteur non connecté est redirigé vers la connexion (test T46) et un joueur ne peut pas ouvrir la page d'administration (test T49).
 - **Tableau de bord réel (Lot 2)** : la classe de données simulées du Lot 1 (`MockData`) n'existe plus. Le contrôleur lit les parties dans le `game-service` : parties ouvertes, parties en cours du joueur, parties terminées (date, résultat « Victoire », « Défaite » ou « Abandon », points). Les statistiques (parties jouées, victoires, ratio) sont calculées à partir des parties terminées ; un joueur qui a quitté une partie (`forfeited`) apparaît en « Abandon » et n'est pas compté comme vainqueur. Le classement général arrive au Lot 3 avec le `ladder-service`.
 - Le front-end a été testé dans le navigateur (Lot 1 : tests T36 à T51 ; Lot 2 : scénarios L2-55 à L2-60).
@@ -157,7 +158,7 @@ Signalement : 201 si valide, 400 pour un auto-signalement, 404 pour un joueur in
 - Mesures de performance (`TP01` à `TP10`) : aucune requête en échec.
 - Aucune anomalie bloquante. Détail dans `docs/descriptif_lot2.pdf` et `docs/rapport_tests_lot2.pdf`.
 
-## 11. Points à confirmer
+## 11. Points ouverts
 
 - **Versions de Spring Boot** : `game-service`, `ladder-service` et `market-service` en 4.1.1, `player-service` et `frontend` en 4.1.2 : à harmoniser.
 - **Historique et statistiques** : calculés pour l'instant dans le front à partir de la liste des parties du `game-service` ; le `ladder-service` (classement, historique détaillé) les remplacera au Lot 3.
