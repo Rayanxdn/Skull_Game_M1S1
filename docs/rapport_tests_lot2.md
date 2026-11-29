@@ -12,7 +12,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 | Campagne | Périmètre | Résultat | Preuves |
 |---|---|---|---|
 | Fonctionnelle (boîte noire) | 60 scénarios, API et navigateur | 60 OK, 0 KO, 0 bloqué | `docs/preuves_lot2/Scenarios/` et plan Excel |
-| Structurelle (automatique) | `game-service`, `player-service`, `frontend` | 205 tests, 0 échec | `TA06`, `TA07`, `TA08` |
+| Structurelle (automatique) | `game-service`, `player-service`, `frontend` | 223 tests, 0 échec | `TA06`, `TA07`, `TA09` |
 | Tests unitaires de service | `GameServiceTest` (Mockito) | 32 tests, dont 31 montrés par la capture | `TU01` |
 | Performance | lecture, connexion, inscription, montée en charge | 0 requête en échec | `TP01` à `TP10` |
 
@@ -23,7 +23,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 - Application lancée avec `docker compose up --build -d` : PostgreSQL, `player-service` (8081), `game-service` (8082), `ladder-service` (8083), `market-service` (8084) et front-end (8080).
 - Code testé : celui de `develop`, dont la dernière fusion de fonctionnalité date du 26/11/2026.
 - Testeuse : Rania Zakraf. Comptes de test créés pour l'occasion (TestA, TestB et un compte administrateur) ; les mots de passe et les jetons n'apparaissent ni dans le dépôt ni dans les captures.
-- Dates : tests fonctionnels les 27 et 28/11/2026, tests automatiques : voir les captures `TA06` à `TA08`, mesures de performance relevées le 20/11/2026.
+- Dates : tests fonctionnels les 27 et 28/11/2026, tests automatiques : voir les captures `TA06`, `TA07` et `TA09` (`TA08` : état du front-end avant l'ajout de 18 tests le 29/11), mesures de performance relevées le 20/11/2026.
 
 **Qualification fonctionnelle.** Chaque scénario est une ligne du plan `docs/PlansDeTests/lot2/Plan_de_tests_Lot2_Complet.xlsx` : action, résultat attendu, code HTTP attendu, résultat obtenu, code obtenu, statut, testeur, date, remarques, nom de la capture. L'API est testée avec `curl`, le front avec le navigateur. Les parties longues (L2-25, L2-33, L2-34, L2-35, L2-60) ont été amenées par de petits scripts Python qui envoient les coups à l'API. L2-38 et L2-39 sont prouvés par des tests automatiques.
 
@@ -33,8 +33,8 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 |---|---|---|---|
 | `game-service` | 94 | 0 | `TA06` |
 | `player-service` | 35 | 0 | `TA07` |
-| `frontend` | 76 | 0 | `TA08` |
-| **Total** | **205** | **0** | |
+| `frontend` | 94 | 0 | `TA09` |
+| **Total** | **223** | **0** | |
 
 ## 4. Ce que les tests couvrent
 

@@ -77,10 +77,10 @@ Les tests sont lancés avec `./mvnw clean test`, dans chaque service, **sans les
 |---|---|---|---|
 | `game-service` | 94 | 0 | `TA06` |
 | `player-service` | 35 | 0 | `TA07` |
-| `frontend` | 76 | 0 | `TA08` |
-| **Total** | **205** | **0** | |
+| `frontend` | 94 | 0 | `TA09` |
+| **Total** | **223** | **0** | |
 
-Détail complémentaire : `GameServiceTest` contient des tests unitaires Mockito (repository, moteur et mapper simulés). La capture `TU01` en montre 31 ; le fichier en compte 32 depuis un ajout d'un membre du groupe.
+Le front-end comptait 76 tests le 28/11 (capture `TA08`) ; 18 tests unitaires ont été ajoutés le 29/11 (`GameViewsTest` et `GameErrorsTest`, 94 tests, capture `TA09`). Détail complémentaire : `GameServiceTest` contient des tests unitaires Mockito (repository, moteur et mapper simulés). La capture `TU01` en montre 31 ; le fichier en compte 32 depuis un ajout d'un membre du groupe.
 
 ## 3. Plan de tests
 

@@ -154,7 +154,7 @@ Signalement : 201 si valide, 400 pour un auto-signalement, 404 pour un joueur in
 
 **Lot 2.**
 - **60 scénarios fonctionnels, 60 OK, 0 KO** : `docs/PlansDeTests/lot2/Plan_de_tests_Lot2_Complet.xlsx` et `docs/preuves_lot2/Scenarios/`.
-- **205 tests automatiques, 0 échec** : 94 pour le `game-service`, 35 pour le `player-service`, 76 pour le front-end (captures `TA06`, `TA07`, `TA08`). Lancement : `unset DB_USER DB_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD`, puis `./mvnw clean test` dans chaque service.
+- **223 tests automatiques, 0 échec** : 94 pour le `game-service`, 35 pour le `player-service`, 94 pour le front-end (captures `TA06`, `TA07`, `TA09` ; `TA08` montre les 76 tests du front-end avant l'ajout de 18 tests le 29/11). Lancement : `unset DB_USER DB_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD`, puis `./mvnw clean test` dans chaque service.
 - Mesures de performance (`TP01` à `TP10`) : aucune requête en échec.
 - Aucune anomalie bloquante. Détail dans `docs/descriptif_lot2.pdf` et `docs/rapport_tests_lot2.pdf`.
 
