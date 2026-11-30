@@ -107,7 +107,7 @@ Le front-end est une application **Spring Boot** distincte, qui génère des pag
 - **Accès interdit** : un joueur connecté qui appelle une route réservée à l'administrateur reçoit **403** (tests T20 et T27, scénario L2-47).
 - **Bannissement** : un compte banni ne peut plus se connecter (403, « Ce compte a été banni », test T29) et son token précédent est refusé avec un **403** par le `player-service` (test T30). Bannir un joueur marque aussi ses signalements comme traités (Lot 2, scénario L2-48).
 - **Le `game-service` vérifie lui-même le jeton** (Lot 2) : un filtre lit l'en-tête `Authorization`, vérifie la signature avec le même `JWT_SECRET` et en tire l'identifiant, l'email et les rôles. Sans jeton, avec un jeton falsifié ou expiré : **401** (scénarios L2-49, L2-50). Seul `/ping` est public.
-- **Limite connue** : le `game-service` ne contacte pas le `player-service` à chaque requête. Un joueur banni garde donc un jeton valide dans le `game-service` jusqu'à son expiration (1 heure). Limite acceptée pour le Lot 2, documentée dans `docs/lot2/jwt-et-bannissement.md` et vérifiée par le scénario L2-53.
+- **Bannissement** : après avoir vérifié le jeton, le `game-service` interroge le `player-service` (`PlayerServiceAccountChecker`, `GET /api/v1/players/{id}` avec le jeton du joueur). Un joueur banni est refusé tout de suite (403), même si son jeton n'a pas expiré. Si le `player-service` ne répond pas, la requête est refusée (503). Détail dans `docs/lot2/jwt-et-bannissement.md`.
 
 ## 7. Endpoints du `player-service` (observés)
 
@@ -154,7 +154,7 @@ Signalement : 201 si valide, 400 pour un auto-signalement, 404 pour un joueur in
 
 **Lot 2.**
 - **60 scénarios fonctionnels, 60 OK, 0 KO** : `docs/PlansDeTests/lot2/Plan_de_tests_Lot2_Complet.xlsx` et `docs/preuves_lot2/Scenarios/`.
-- **223 tests automatiques, 0 échec** : 94 pour le `game-service`, 35 pour le `player-service`, 94 pour le front-end (captures `TA06`, `TA07`, `TA09` ; `TA08` montre les 76 tests du front-end avant l'ajout de 18 tests le 29/11). Lancement : `unset DB_USER DB_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD`, puis `./mvnw clean test` dans chaque service.
+- **240 tests automatiques, 0 échec** : 111 pour le `game-service`, 35 pour le `player-service`, 94 pour le front-end (captures `TA06`, `TA07`, `TA09` ; `TA08` montre les 76 tests du front-end avant l'ajout de 18 tests le 29/11). Lancement : `unset DB_USER DB_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD`, puis `./mvnw clean test` dans chaque service.
 - Mesures de performance (`TP01` à `TP10`) : aucune requête en échec.
 - Aucune anomalie bloquante. Détail dans `docs/descriptif_lot2.pdf` et `docs/rapport_tests_lot2.pdf`.
 

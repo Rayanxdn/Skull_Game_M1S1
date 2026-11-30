@@ -10,12 +10,18 @@
 
 Réponses : 401 sans jeton valide (absent, falsifié, expiré), 403 pour un joueur connecté qui n'a pas le droit. Seuls `/ping` et Swagger sont publics.
 
-## Limite connue : le joueur banni
+## Joueur banni : refusé même avec un jeton valide
 
-Dans le `player-service`, le joueur est rechargé en base à chaque requête : un joueur banni est refusé tout de suite (403).
+Un jeton JWT reste valide jusqu'à son expiration (1 heure par défaut, `JWT_EXPIRATION_MS`) : la signature ne dit pas si le joueur a été banni depuis.
 
-Le `game-service` ne consulte pas le `player-service` : il fait confiance au jeton. Un joueur banni **garde donc un jeton valide dans le game-service jusqu'à son expiration** (1 heure par défaut, `JWT_EXPIRATION_MS`), et peut encore y jouer pendant ce temps.
+Pour cela, après avoir vérifié le jeton, `JwtAuthFilter` appelle `AccountStatusChecker` (implémentation `PlayerServiceAccountChecker`) :
 
-## Décision
+1. il envoie `GET /api/v1/players/{id}` au `player-service` avec le jeton du joueur ;
+2. le `player-service` recharge le joueur en base à chaque requête et répond 403 s'il est banni, 401 ou 404 s'il n'existe plus ;
+3. le filtre traduit : 200 = accepté, 401, 403 ou 404 = refusé (403), toute autre réponse ou panne = refusé (503, « réessayez »).
 
-Limite acceptée pour le Lot 2 : c'est le compromis d'une authentification sans état (pas d'appel entre services à chaque requête), et la durée du jeton la borne à 1 heure. Pistes si on voulait la lever : durée de jeton plus courte, ou vérification du statut auprès du `player-service` à chaque action de jeu (au prix d'une dépendance entre services).
+Choix assumés :
+- **refus par prudence** si le `player-service` est injoignable (délai de 2 secondes) : on préfère bloquer un instant que laisser jouer un joueur banni ;
+- **coût** : un appel de plus par requête (le front interroge la partie toutes les 2 à 3 secondes) ; acceptable à cette échelle, un cache de quelques secondes serait la suite logique ;
+- **adresse** : variable `PLAYER_API_URL` du `game-service` (`http://player-service:8080` dans Docker Compose) ;
+- **tests Spring** : `skull.account-check.enabled=false` dans `src/test/resources`, le vérificateur étant testé séparément par un faux `player-service` HTTP (`PlayerServiceAccountCheckerTest`) et le filtre par `JwtAuthFilterAccountTest`.

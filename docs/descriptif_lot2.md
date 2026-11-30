@@ -75,10 +75,10 @@ Les tests sont lancés avec `./mvnw clean test`, dans chaque service, **sans les
 
 | Service | Tests | Échecs | Preuve |
 |---|---|---|---|
-| `game-service` | 94 | 0 | `TA06` |
+| `game-service` | 111 | 0 | `TA06` |
 | `player-service` | 35 | 0 | `TA07` |
 | `frontend` | 94 | 0 | `TA09` |
-| **Total** | **223** | **0** | |
+| **Total** | **240** | **0** | |
 
 Le front-end comptait 76 tests le 28/11 (capture `TA08`) ; 18 tests unitaires ont été ajoutés le 29/11 (`GameViewsTest` et `GameErrorsTest`, 94 tests, capture `TA09`). Détail complémentaire : `GameServiceTest` contient des tests unitaires Mockito (repository, moteur et mapper simulés). La capture `TU01` en montre 31 ; le fichier en compte 32 depuis un ajout d'un membre du groupe.
 
@@ -130,7 +130,7 @@ Lecture : les routes de lecture tiennent plus de 5 000 requêtes par seconde et 
 
 ## 7. Limites et suites
 
-- **Joueur banni et jeton valide.** Le `game-service` ne contacte pas le `player-service` : un joueur banni garde un jeton valide dans le `game-service` jusqu'à son expiration (1 heure par défaut). Le `player-service` le refuse immédiatement (403). Limite acceptée par le groupe pour le lot 2 (voir `docs/lot2/jwt-et-bannissement.md`, scénario L2-53). Ce n'est pas une anomalie.
+- **Joueur banni et jeton valide (corrigé).** Le `game-service` interroge le `player-service` à chaque requête authentifiée (`PlayerServiceAccountChecker`) : un joueur banni est refusé (403) tout de suite, même avec un jeton encore valide. Si le `player-service` est injoignable, la requête est refusée (503) par prudence. Contrepartie : une dépendance entre les deux services et un appel supplémentaire par requête (voir `docs/lot2/jwt-et-bannissement.md`, scénario L2-53).
 - **Versions de Spring Boot.** `player-service` et `frontend` sont en 4.1.2, `game-service`, `ladder-service` et `market-service` en 4.1.1 : écart mineur à harmoniser.
 - **Règle « Quitter une partie ».** Dans le sujet (§5.2), la phrase sur le cas d'une partie non lancée est coupée après « alors une ». Le comportement implémenté et testé est : le dernier humain qui quitte supprime la partie (L2-15), le créateur qui quitte est remplacé (L2-16) ; en cours de partie, une IA prend la place du joueur (L2-17). Conformément au sujet (« automatiquement considéré comme perdant »), le `game-service` marque alors le joueur comme déclaré forfait (`forfeited` à vrai) : il ne peut pas être désigné vainqueur, même si l'IA qui le remplace gagne la partie (information donnée par Maxime, responsable du `game-service`). Le tableau de bord du front affiche ce cas comme « Abandon » et ne le compte pas comme victoire (lecture du code de `DashboardController`). Ni le marquage ni cet affichage n'ont de scénario dédié dans le plan du lot 2 ; le classement général relève du lot 3.
 - **Information cachée côté IA.** Les tests L2-38 prouvent que la vue donnée aux joueurs ne contient jamais les disques cachés ; ils ne prouvent pas directement l'entrée de la stratégie de l'IA.

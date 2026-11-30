@@ -1,5 +1,6 @@
 package fr.miage.skull.game.config;
 
+import fr.miage.skull.game.security.AccountStatusChecker;
 import fr.miage.skull.game.security.JwtAuthFilter;
 import fr.miage.skull.game.security.JwtService;
 import jakarta.servlet.DispatcherType;
@@ -19,7 +20,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtService jwtService,
+                                                   AccountStatusChecker accountChecker) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)   // pas de cookie de session : le jeton est dans un en-tête
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -30,7 +32,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/ping", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())   // tout le reste exige un jeton valide
-                .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthFilter(jwtService, accountChecker), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 }

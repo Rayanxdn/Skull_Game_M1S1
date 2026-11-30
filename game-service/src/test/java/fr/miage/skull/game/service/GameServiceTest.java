@@ -7,6 +7,7 @@ import fr.miage.skull.game.dto.JoinGameRequest;
 import fr.miage.skull.game.dto.MoveRequest;
 import fr.miage.skull.game.engine.DiscType;
 import fr.miage.skull.game.engine.GameEngine;
+import fr.miage.skull.game.engine.GamePhase;
 import fr.miage.skull.game.engine.GameState;
 import fr.miage.skull.game.engine.Move;
 import fr.miage.skull.game.engine.MoveType;
@@ -515,5 +516,55 @@ class GameServiceTest {
         assertEquals(new Move(MoveType.PLACE_DISC, DiscType.FLOWER, null, null), moveCaptor.getValue());
         assertEquals("{\"etat\":1}", game.getStateJson());
         verify(gameRepository).save(game);
+    }
+
+    // ------------------------------------------------------------------
+    // Vainqueur enregistré et joueur parti (sujet : « automatiquement considéré comme perdant »)
+    // ------------------------------------------------------------------
+
+    private Game gameFinishedWithWinnerSeat(String winnerSeat, GameParticipant b) {
+        Game game = game(GameStatus.IN_PROGRESS, 10L, 3, human(1L, 10L, "A"), b, ai(3L, "IA #1"));
+        gameExists(game);
+        GameState state = mock(GameState.class);
+        GameState end = mock(GameState.class);
+        when(state.currentPlayerId()).thenReturn("1");
+        when(end.phase()).thenReturn(GamePhase.FINISHED);
+        when(end.winnerId()).thenReturn(winnerSeat);
+        when(gameMapper.deserializeState(any())).thenReturn(state);
+        when(gameEngine.applyMove(eq(state), eq("1"), any(Move.class), any(Random.class))).thenReturn(end);
+        return game;
+    }
+
+    @Test
+    void playMove_partieGagneeParUnHumain_levainqueurEstEnregistre() {
+        Game game = gameFinishedWithWinnerSeat("1", human(2L, 20L, "B"));
+
+        gameService.playMove(GAME_ID, placeFlower(), 10L);
+
+        assertEquals(GameStatus.FINISHED, game.getStatus());
+        assertEquals(10L, game.getWinnerId());
+    }
+
+    @Test
+    void playMove_partieGagneeParLIADunJoueurParti_aucunVainqueurHumain() {
+        GameParticipant leaver = human(2L, 20L, "B (IA)");
+        leaver.setAi(true);
+        leaver.setForfeited(true);
+        Game game = gameFinishedWithWinnerSeat("2", leaver);
+
+        gameService.playMove(GAME_ID, placeFlower(), 10L);
+
+        assertEquals(GameStatus.FINISHED, game.getStatus());
+        assertNull(game.getWinnerId());
+    }
+
+    @Test
+    void playMove_partieGagneeParUneIA_aucunVainqueurHumain() {
+        Game game = gameFinishedWithWinnerSeat("3", human(2L, 20L, "B"));
+
+        gameService.playMove(GAME_ID, placeFlower(), 10L);
+
+        assertEquals(GameStatus.FINISHED, game.getStatus());
+        assertNull(game.getWinnerId());
     }
 }
