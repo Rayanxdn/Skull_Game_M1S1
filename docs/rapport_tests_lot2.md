@@ -12,7 +12,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 | Campagne | Périmètre | Résultat | Preuves |
 |---|---|---|---|
 | Fonctionnelle (boîte noire) | 60 scénarios, API et navigateur | 60 OK, 0 KO, 0 bloqué | `docs/preuves_lot2/Scenarios/` et plan Excel |
-| Structurelle (automatique) | `game-service`, `player-service`, `frontend` | 223 tests, 0 échec | `TA06`, `TA07`, `TA09` |
+| Structurelle (automatique) | `game-service`, `player-service`, `frontend` | 240 tests, 0 échec | `TA06`, `TA07`, `TA09` |
 | Tests unitaires de service | `GameServiceTest` (Mockito) | 32 tests, dont 31 montrés par la capture | `TU01` |
 | Performance | lecture, connexion, inscription, montée en charge | 0 requête en échec | `TP01` à `TP10` |
 
@@ -31,10 +31,10 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 
 | Service | Tests | Échecs | Preuve |
 |---|---|---|---|
-| `game-service` | 94 | 0 | `TA06` |
+| `game-service` | 111 | 0 | `TA06` |
 | `player-service` | 35 | 0 | `TA07` |
 | `frontend` | 94 | 0 | `TA09` |
-| **Total** | **223** | **0** | |
+| **Total** | **240** | **0** | |
 
 ## 4. Ce que les tests couvrent
 
@@ -42,7 +42,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 - **Règles** : tour de jeu, joueur sans disque, enchères dont l'enchère maximale, défi réussi et raté, élimination, victoire, partie à trois (L2-21 à L2-35).
 - **Information cachée** et **IA** : vue sans disques adverses, jeu de l'IA, partie d'IA seules avec tirage fixé, remplacement par une IA (L2-36 à L2-40).
 - **Signalement** : cas valides et refusés (201, 400, 404, 409), liste réservée à l'administrateur, bannissement (L2-41 à L2-48).
-- **Sécurité** : 401 sans jeton, avec jeton falsifié ou expiré, `/ping` public, Swagger, limite du joueur banni (L2-49 à L2-53).
+- **Sécurité** : 401 sans jeton, avec jeton falsifié ou expiré, `/ping` public, Swagger, joueur banni refusé même avec un jeton valide (L2-49 à L2-53).
 - **Persistance** après redémarrage des conteneurs (L2-54) et **front-end** : salon, création, salle d'attente, table, bouton Signaler, parcours à plusieurs joueurs (L2-55 à L2-60).
 
 ## 5. Corrections et retests pendant la campagne
@@ -57,7 +57,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 
 ## 6. Ce que les tests ne couvrent pas
 
-- **Joueur banni et jeton valide** : le `game-service` ne contacte pas le `player-service`, un joueur banni garde un jeton valide dans le `game-service` jusqu'à son expiration (1 heure). Limite acceptée et documentée (`docs/lot2/jwt-et-bannissement.md`), vérifiée par L2-53.
+- **Joueur banni et jeton valide** : le `game-service` vérifie le compte auprès du `player-service` à chaque requête authentifiée (`PlayerServiceAccountChecker`). Un joueur banni est refusé (403) même avec un jeton non expiré ; si le `player-service` ne répond pas, la requête est refusée (503). Prouvé par `JwtAuthFilterAccountTest`, `PlayerServiceAccountCheckerTest` et le scénario L2-53 rejoué.
 - **Information cachée côté IA** : L2-38 prouve que la vue donnée aux joueurs ne contient jamais les disques cachés ; il ne prouve pas directement l'entrée de la stratégie de l'IA.
 - **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie, et son affichage « Abandon » dans l'historique du tableau de bord, n'ont pas de scénario dédié ; le classement général relève du lot 3.
 - **Historique du tableau de bord** : le scénario L2-55 vérifie la liste des parties ouvertes ; l'historique et les statistiques calculés à partir des parties terminées n'ont pas de scénario dédié.

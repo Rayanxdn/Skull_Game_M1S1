@@ -40,10 +40,14 @@ services:
     build: ./game-service
     ports:
       - "8082:8080"
-    environment: *service-env
+    environment:
+      <<: *service-env
+      PLAYER_API_URL: http://player-service:8080
     depends_on:
       db:
         condition: service_healthy
+      player-service:
+        condition: service_started
 
   ladder-service:
     build: ./ladder-service
