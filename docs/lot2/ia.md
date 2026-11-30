@@ -37,6 +37,6 @@ Si un joueur quitte une partie commencée, son siège est confié à une IA avec
 
 ## Limites connues
 
-- Le joueur banni garde son jeton valide dans le game-service jusqu'à son expiration (voir `jwt-et-bannissement.md`).
+- Un joueur banni est refusé par le game-service même avec un jeton encore valide : le service interroge le player-service à chaque requête (voir `jwt-et-bannissement.md`).
 - L'IA est volontairement simple (probabilités fixes du sujet), elle ne tient pas compte des coups des adversaires.
 - `PlayerStyleStore` est réservé à une option future et ne fait rien pour l'instant.
