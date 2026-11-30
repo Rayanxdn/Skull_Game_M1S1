@@ -1,7 +1,7 @@
 # Lot 2 – Rapport de tests
 
 Projet : Skull (M1 MIAGE, groupe « Projet info M1S1 »).
-Rédaction : Rania Zakraf (rôle 6, tests et documentation). Version du 29/11/2026.
+Rédaction : Rania Zakraf (rôle 6, tests et documentation). Version du 30/11/2026.
 
 ## 1. Objet du rapport
 
@@ -57,7 +57,6 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 
 ## 6. Ce que les tests ne couvrent pas
 
-- **Joueur banni et jeton valide** : le `game-service` vérifie le compte auprès du `player-service` à chaque requête authentifiée (`PlayerServiceAccountChecker`). Un joueur banni est refusé (403) même avec un jeton non expiré ; si le `player-service` ne répond pas, la requête est refusée (503). Prouvé par `JwtAuthFilterAccountTest`, `PlayerServiceAccountCheckerTest` et le scénario L2-53 rejoué.
 - **Information cachée côté IA** : L2-38 prouve que la vue donnée aux joueurs ne contient jamais les disques cachés ; il ne prouve pas directement l'entrée de la stratégie de l'IA.
 - **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie, et son affichage « Abandon » dans l'historique du tableau de bord, n'ont pas de scénario dédié ; le classement général relève du lot 3.
 - **Historique du tableau de bord** : le scénario L2-55 vérifie la liste des parties ouvertes ; l'historique et les statistiques calculés à partir des parties terminées n'ont pas de scénario dédié.

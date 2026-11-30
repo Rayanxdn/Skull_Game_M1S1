@@ -2,7 +2,7 @@
 
 Projet : Skull (M1 MIAGE, groupe « Projet info M1S1 »).
 Rédaction du descriptif et des tests : Rania Zakraf (rôle 6).
-Version du 29/11/2026.
+Version du 30/11/2026.
 
 ## 1. Descriptif fonctionnel du lot
 
