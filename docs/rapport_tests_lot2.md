@@ -13,7 +13,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 |---|---|---|---|
 | Fonctionnelle (boîte noire) | 60 scénarios, API et navigateur | 60 OK, 0 KO, 0 bloqué | `docs/preuves_lot2/Scenarios/` et plan Excel |
 | Structurelle (automatique) | `game-service`, `player-service`, `frontend` | 240 tests, 0 échec | `TA06`, `TA07`, `TA09` |
-| Tests unitaires de service | `GameServiceTest` (Mockito) | 32 tests, dont 31 montrés par la capture | `TU01` |
+| Tests unitaires de service | `GameServiceTest` (Mockito) | 35 tests, dont 31 montrés par la capture | `TU01` |
 | Performance | lecture, connexion, inscription, montée en charge | 0 requête en échec | `TP01` à `TP10` |
 
 **Aucune anomalie bloquante.** Aucune issue GitHub n'a été ouverte ; quatre observations sont consignées dans le descriptif (section 6).
@@ -21,7 +21,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 ## 3. Environnement et méthode
 
 - Application lancée avec `docker compose up --build -d` : PostgreSQL, `player-service` (8081), `game-service` (8082), `ladder-service` (8083), `market-service` (8084) et front-end (8080).
-- Code testé : celui de `develop`, dont la dernière fusion de fonctionnalité date du 26/11/2026.
+- Code testé : celui de `develop`, dont la dernière fusion de fonctionnalité date du 30/11/2026 (correctif du joueur banni).
 - Testeuse : Rania Zakraf. Comptes de test créés pour l'occasion (TestA, TestB et un compte administrateur) ; les mots de passe et les jetons n'apparaissent ni dans le dépôt ni dans les captures.
 - Dates : tests fonctionnels les 27 et 28/11/2026, tests automatiques : voir les captures `TA06`, `TA07` et `TA09` (`TA08` : état du front-end avant l'ajout de 18 tests le 29/11), mesures de performance relevées le 20/11/2026.
 
@@ -58,7 +58,7 @@ Ce rapport rend compte des tests du lot 2 (jeu, IA, signalements, front-end du s
 ## 6. Ce que les tests ne couvrent pas
 
 - **Information cachée côté IA** : L2-38 prouve que la vue donnée aux joueurs ne contient jamais les disques cachés ; il ne prouve pas directement l'entrée de la stratégie de l'IA.
-- **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie, et son affichage « Abandon » dans l'historique du tableau de bord, n'ont pas de scénario dédié ; le classement général relève du lot 3.
+- **Forfait** : le marquage `forfeited` d'un joueur qui quitte en cours de partie, et son affichage « Abandon » dans l'historique du tableau de bord, n'ont pas de scénario dédié dans le plan ; le fait qu'un joueur parti ne soit jamais désigné vainqueur, même si l'IA qui le remplace gagne, est couvert par des tests unitaires de `GameServiceTest` (ajoutés le 30/11). Le classement général relève du lot 3.
 - **Historique du tableau de bord** : le scénario L2-55 vérifie la liste des parties ouvertes ; l'historique et les statistiques calculés à partir des parties terminées n'ont pas de scénario dédié.
 - **Rafraîchissement du front** : la table se recharge toutes les 3 secondes seulement quand ce n'est pas le tour du joueur ; la fenêtre de TestB de L2-60, restée sur « À toi de jouer » parce que ses coups étaient envoyés par un script, ne s'est donc pas mise à jour avant rechargement manuel. Cause identifiée dans le code, pas d'anomalie ; un deuxième onglet du même joueur resterait de même à rafraîchir à la main.
 - **Performance** : mesures relevées le 20/11/2026, avant la fusion complète du lot ; elles portent surtout sur le `player-service`, le front-end et les routes `/ping` et `/whoami`, sur un ordinateur portable avec tous les services sur la même machine. Aucun test de charge sur les routes de jeu.
