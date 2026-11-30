@@ -29,11 +29,11 @@ Le hasard (`java.util.Random`) est fourni de l'extérieur à `decide(vue, random
 
 ## Intégration
 
-`AiStrategy` est une interface (`id()`, `decide(...)`). L'implémentation du sujet est `StandardAiStrategy` (id `standard`). `GameService` convertit l'état du moteur en `AiView`, appelle l'IA et transforme sa réponse en coup (`Move`). Il enchaîne les tours des IA avec un plafond de 200 pas pour éviter toute boucle infinie.
+`AiStrategy` est une interface (`id()`, `decide(...)`). L'implémentation du sujet est `StandardAiStrategy` (id `standard`). `GameService` convertit l'état du moteur en `AiView`, appelle l'IA et transforme sa réponse en coup (`Move`). Il enchaîne les tours des IA avec un plafond de 5000 pas pour éviter toute boucle infinie.
 
 ## Remplacement d'un joueur
 
-Si un joueur quitte une partie commencée, son siège est confié à une IA avec ses disques et ses points, et il est enregistré comme perdant. Si la partie n'a pas commencé, il est simplement retiré (règle à confirmer, la phrase du sujet est coupée).
+Si un joueur quitte une partie commencée, son siège est confié à une IA avec ses disques et ses points, et il est enregistré comme perdant. Si la partie n'a pas commencé, il est simplement retiré (voir le descriptif du lot 2, §7).
 
 ## Limites connues
 
