@@ -54,4 +54,10 @@ public class Game {
         participant.setSeatOrder(this.participants.size());
         this.participants.add(participant);
     }
+
+    private Instant finishedAt;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean resultSent = false;
 }
