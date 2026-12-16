@@ -52,6 +52,7 @@ public class GameService {
     private final GameRepository gameRepository;
     private final GameEngine gameEngine;
     private final GameMapper gameMapper;
+    private final MarketClient marketClient;
 
     private final AiStrategy aiStrategy = new StandardAiStrategy();
     private final Random random = new SecureRandom();
@@ -477,8 +478,9 @@ public class GameService {
         p.setDisplayName(displayName);
         p.setAi(false);
         p.setForfeited(false);
-        p.setFlowerTheme(resolveTheme(flowerTheme));
-        p.setSkullTheme(resolveTheme(skullTheme));
+        List<String> availableThemes = getAvailableThemes();
+        p.setFlowerTheme(resolveTheme(flowerTheme, availableThemes));
+        p.setSkullTheme(resolveTheme(skullTheme, availableThemes));
         return p;
     }
 
@@ -531,14 +533,17 @@ public class GameService {
     }
 
     /** Motif vide : tiré au hasard. Motif hors de la liste fermée : refusé (400). */
-    private String resolveTheme(String theme) {
-        if (isBlank(theme)) {
-            return Themes.random(random);
-        }
+    private String resolveTheme(
+            String theme,
+            List<String> availableThemes) {
+
+        if (isBlank(theme)) {return availableThemes.get(random.nextInt(availableThemes.size()));}
+
         String normalized = theme.trim().toUpperCase(Locale.ROOT);
-        if (!Themes.isKnown(normalized)) {
-            throw new IllegalArgumentException("Motif inconnu. Motifs disponibles : " + String.join(", ", Themes.BASE) + ".");
-        }
+
+        if (!availableThemes.contains(normalized)) {
+            throw new IllegalArgumentException("Motif non disponible. Motifs disponibles : "+ String.join(", ", availableThemes)+ ".");}
+
         return normalized;
     }
 
@@ -550,5 +555,9 @@ public class GameService {
      */
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    public List<String> getAvailableThemes() {
+        return marketClient.getAvailableThemes();
     }
 }

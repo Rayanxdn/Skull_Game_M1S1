@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
 
 @Service
 public class JwtService {
@@ -27,5 +30,22 @@ public class JwtService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    /**
+     * Génère un JWT interne pour les appels
+     * entre microservices.
+     */
+    public String generateServiceToken() {
+
+        Instant now = Instant.now();
+
+        return Jwts.builder()
+                .subject("game-service")
+                .claim("roles", List.of("SERVICE"))
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(60)))
+                .signWith(key, Jwts.SIG.HS256)
+                .compact();
     }
 }

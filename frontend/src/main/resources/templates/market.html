@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Boutique')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+
+    <h1>Boutique des motifs</h1>
+
+    <p class="subtitle">
+        Relève des défis mathématiques pour débloquer
+        de nouveaux motifs pour tous les joueurs.
+    </p>
+
+    <p th:if="${success}"
+       class="alert alert-success"
+       th:text="${success}"></p>
+
+    <p th:if="${error}"
+       class="alert alert-error"
+       th:text="${error}"></p>
+
+    <!-- Défi mathématique -->
+
+    <section class="panel" th:if="${challenge != null}">
+
+        <h2>Défi : <span th:text="${selectedTheme}"></span></h2>
+
+        <p>Résous cette opération avant la fin du temps imparti.</p>
+
+        <h1 th:text="${challenge['operation']}"
+            style="text-align:center; font-size:2.5rem">
+        </h1>
+
+        <p id="countdown"
+           th:attr="data-expires=${challenge['expiresAt']}"
+           style="text-align:center; font-weight:bold">
+            60 secondes
+        </p>
+
+        <form th:action="@{/market/answer}" method="post">
+
+            <input type="hidden"
+                   name="challengeId"
+                   th:value="${challenge['challengeId']}">
+
+            <label for="answer">Ta réponse</label>
+
+            <input id="answer"
+                   name="answer"
+                   type="number"
+                   required
+                   autofocus>
+
+            <button id="answerButton"
+                    class="btn"
+                    type="submit">
+                Valider ma réponse
+            </button>
+
+        </form>
+
+        <p>
+            <a th:href="@{/market}">Annuler le défi</a>
+        </p>
+
+    </section>
+
+    <!-- Catalogue -->
+
+    <section class="panel">
+
+        <h2>Collection de motifs</h2>
+
+        <div style="display:grid;
+                    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+                    gap:1rem">
+
+            <article th:each="t : ${themes}"
+                     class="panel"
+                     style="text-align:center; margin:0">
+
+                <div style="font-size:3rem"
+                     th:text="${t['code'] == 'CLASSIC' ? '☠️' :
+                               t['code'] == 'MUERTOS' ? '💀' :
+                               t['code'] == 'CELTIQUE' ? '🍀' :
+                               t['code'] == 'SAMOURAI' ? '⚔️' :
+                               t['code'] == 'NEON' ? '⚡' :
+                               t['code'] == 'GOTHIQUE' ? '🦇' :
+                               t['code'] == 'PHARAON' ? '🏺' :
+                               t['code'] == 'VIKING' ? '🛡️' : '🎨'}">
+                </div>
+
+                <h2 th:text="${t['name']}">Motif</h2>
+
+                <p class="subtitle" th:text="${t['code']}"></p>
+
+                <div th:if="${#lists.contains(available, t['code'])}">
+
+                    <span class="badge badge-ok">
+                        Disponible
+                    </span>
+
+                    <p class="subtitle">
+                        Utilisable dans tes parties
+                    </p>
+
+                </div>
+
+                <div th:unless="${#lists.contains(available, t['code'])}">
+
+                    <span class="badge badge-danger">
+                        Verrouillé
+                    </span>
+
+                    <p class="subtitle">
+                        Prix catalogue :
+                        <span th:text="${t['price']}"></span>
+                    </p>
+
+                    <form th:action="@{/market/purchase/{code}(code=${t['code']})}"
+                          method="post">
+
+                        <button class="btn btn-sm" type="submit">
+                            Relever le défi
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <div class="row-actions">
+
+        <a class="btn" th:href="@{/games/new}">
+            Créer une partie
+        </a>
+
+        <a class="btn btn-ghost" th:href="@{/dashboard}">
+            Retour au salon
+        </a>
+
+    </div>
+
+</main>
+
+<script>
+    const countdown = document.getElementById('countdown');
+
+    if (countdown) {
+
+        const expires = Date.parse(countdown.dataset.expires);
+
+        function updateCountdown() {
+
+            const remaining = Math.max(
+                0,
+                Math.ceil((expires - Date.now()) / 1000)
+            );
+
+            countdown.textContent = remaining > 0
+                ? remaining + ' secondes restantes'
+                : 'Temps écoulé !';
+
+            if (remaining === 0) {
+                document.getElementById('answerButton').disabled = true;
+            }
+        }
+
+        updateCountdown();
+        setInterval(updateCountdown, 250);
+    }
+</script>
+
+</body>
+</html>

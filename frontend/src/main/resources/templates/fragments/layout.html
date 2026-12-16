@@ -22,6 +22,7 @@
     <div class="nav-links" th:if="${loggedIn}">
         <a th:href="@{/dashboard}">Salon</a>
         <a th:href="@{/games/new}">Créer une partie</a>
+        <a th:href="@{/market}">Boutique</a>
         <a th:if="${isAdmin}" th:href="@{/admin}">Administration</a>
     </div>
     <div class="nav-right">
