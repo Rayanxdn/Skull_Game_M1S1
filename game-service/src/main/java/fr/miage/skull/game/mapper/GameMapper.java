@@ -43,8 +43,9 @@ public class GameMapper {
         try {
             return objectMapper.writeValueAsString(state);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Erreur de sérialisation de l'état de la partie", e);
+            throw new IllegalStateException("Erreur de désérialisation de l'état de la partie : " + e.getOriginalMessage(), e);
         }
+
     }
 
     /**

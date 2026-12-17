@@ -96,9 +96,51 @@ class GameViewsTest {
     }
 
     @Test
-    void lesTroisMotifsOntUnLibelle() {
-        assertEquals(3, GameViews.THEME_LABELS.size());
+    void lesQuinzeMotifsOntUnLibelle() {
+        assertEquals(15, GameViews.THEME_LABELS.size());
+
         assertEquals("Classique", GameViews.THEME_LABELS.get("CLASSIC"));
+        assertEquals("Día de los Muertos", GameViews.THEME_LABELS.get("MUERTOS"));
         assertEquals("Celtique", GameViews.THEME_LABELS.get("CELTIQUE"));
+        assertEquals("Néon", GameViews.THEME_LABELS.get("NEON"));
+        assertEquals("Samouraï", GameViews.THEME_LABELS.get("SAMOURAI"));
+        assertEquals("Gothique", GameViews.THEME_LABELS.get("GOTHIQUE"));
+        assertEquals("Pharaon", GameViews.THEME_LABELS.get("PHARAON"));
+        assertEquals("Viking", GameViews.THEME_LABELS.get("VIKING"));
+        assertEquals("Zellige", GameViews.THEME_LABELS.get("ZELLIGE"));
+        assertEquals("Maya", GameViews.THEME_LABELS.get("MAYA"));
+        assertEquals("Kente", GameViews.THEME_LABELS.get("KENTE"));
+        assertEquals("Rangoli", GameViews.THEME_LABELS.get("RANGOLI"));
+        assertEquals("Olympe", GameViews.THEME_LABELS.get("OLYMPE"));
+        assertEquals("Porcelaine", GameViews.THEME_LABELS.get("PORCELAINE"));
+        assertEquals("Persan", GameViews.THEME_LABELS.get("PERSAN"));
+    }
+
+    @Test
+    void themeFolderRetourneLeDossierDuMotif() {
+        assertEquals("neon", GameViews.themeFolder("NEON"));
+        assertEquals("pharaon", GameViews.themeFolder("PHARAON"));
+        assertEquals("samourai", GameViews.themeFolder("SAMOURAI"));
+    }
+
+    @Test
+    void themeFolderAccepteLesMinuscules() {
+        assertEquals("celtique", GameViews.themeFolder("celtique"));
+    }
+
+    @Test
+    void themeFolderIgnoreLesEspaces() {
+        assertEquals("viking", GameViews.themeFolder("  VIKING  "));
+    }
+
+    @Test
+    void themeFolderUtiliseClassicSiMotifInconnu() {
+        assertEquals("classic", GameViews.themeFolder("INCONNU"));
+    }
+
+    @Test
+    void themeFolderUtiliseClassicSiMotifAbsent() {
+        assertEquals("classic", GameViews.themeFolder(null));
+        assertEquals("classic", GameViews.themeFolder(""));
     }
 }

@@ -107,7 +107,7 @@ public class GameController {
     @Operation(summary = "Lister les motifs de disques disponibles")
     @ApiResponse(responseCode = "200", description = "Motifs utilisables à la création ou pour rejoindre")
     public ResponseEntity<List<String>> listThemes() {
-        return ResponseEntity.ok(Themes.BASE);
+        return ResponseEntity.ok(gameService.getAvailableThemes());
     }
 
     /**

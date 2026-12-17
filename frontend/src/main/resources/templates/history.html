@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Historique')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="panel-head">
+        <div>
+            <h1>Historique <span th:if="${historyData != null and historyData['pseudo'] != null}"
+                                 th:text="'– ' + ${historyData['pseudo']}"></span></h1>
+            <p class="subtitle" th:text="'Joueur #' + ${targetPlayerId}"></p>
+        </div>
+        <a class="btn btn-ghost btn-sm" th:href="@{/ranking}">Retour au classement</a>
+    </div>
+
+    <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+    <p th:if="${error}" class="alert alert-error" th:text="${error}"></p>
+
+    <section class="panel">
+        <h2>Parties jouées</h2>
+        <p class="subtitle" th:if="${#lists.isEmpty(games)}">Aucune partie enregistrée dans l'historique.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(games)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Partie</th>
+                    <th>Manches</th>
+                    <th>Résultat</th>
+                    <th>Participants / Signaler</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="g : ${games}">
+                    <td th:text="'#' + ${g['gameId']}">#1</td>
+                    <td th:text="${g['rounds'] != null ? g['rounds'] : '-'}">-</td>
+                    <td>
+                        <span th:if="${g['won'] != null}"
+                              th:text="${g['won']} ? 'Victoire' : 'Défaite'"
+                              th:classappend="${g['won']} ? 'win' : 'lose'"></span>
+                        <span th:unless="${g['won'] != null}"
+                              th:text="${g['result'] != null ? g['result'] : '-'}">-</span>
+                    </td>
+                    <td>
+                        <div class="row-actions" th:if="${g['participants'] != null}">
+                            <th:block th:each="p : ${g['participants']}">
+                                <span class="chip">
+                                    <span th:text="${p['displayName'] != null ? p['displayName'] : ('Joueur #' + p['playerId'])}">Bob</span>
+                                    <span class="badge" th:if="${p['ai']}">IA</span>
+                                </span>
+                                <details th:if="${!p['ai'] and p['playerId'] != null and currentPlayerId != null and #strings.toString(p['playerId']) != #strings.toString(currentPlayerId)}">
+                                    <summary class="btn btn-danger btn-sm">Signaler</summary>
+                                    <div class="panel" style="margin-top:.4rem;padding:.75rem">
+                                        <form th:action="@{/players/{id}/report(id=${targetPlayerId})}" method="post">
+                                            <input type="hidden" name="reportedPlayerId" th:value="${p['playerId']}">
+                                            <input type="hidden" name="gameId" th:value="${g['gameId']}">
+                                            <label>Motif du signalement</label>
+                                            <textarea name="reason" maxlength="300" required placeholder="Motif (300 caractères max)"></textarea>
+                                            <button class="btn btn-danger btn-sm" type="submit">Confirmer le signalement</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            </th:block>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
