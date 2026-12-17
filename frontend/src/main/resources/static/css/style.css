@@ -140,6 +140,10 @@ summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker {
 .hub-label { font-family: var(--font-label); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sky); }
 .hub-turn { color: var(--muted); font-size: 1.05rem; margin-top: .35rem; } .hub-turn b { color: var(--text); }
 .felt .bid { font-family: var(--font-title); font-size: clamp(1.6rem, 4vh, 2.6rem); color: var(--brass); line-height: 1; }
+/* Centre compact : libellé et enchère sur une ligne, un peu au-dessus du milieu */
+.felt { flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: .5rem; padding-bottom: 4%; }
+.felt .bid { font-size: clamp(1.1rem, 2.6vh, 1.5rem); }
+.felt .mono { flex-basis: 100%; font-size: .8rem; }
 .seat { position: absolute; transform: translate(-50%, -50%); width: clamp(104px, 15cqw, 160px); z-index: 4; background: var(--surface);
   border: 1px solid var(--outline-soft); border-radius: var(--radius); padding: .45rem .55rem; font-size: .8rem;
   box-shadow: inset 0 1px 0 rgba(242, 236, 225, .05); }
