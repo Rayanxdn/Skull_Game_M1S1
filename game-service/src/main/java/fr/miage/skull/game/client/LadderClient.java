@@ -32,8 +32,8 @@ public class LadderClient {
             JwtService jwtService
     ) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(2));
-        requestFactory.setReadTimeout(Duration.ofSeconds(2));
+        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
+        requestFactory.setReadTimeout(Duration.ofSeconds(10));
 
         String baseUrl = ladderApiUrl.endsWith("/")
                 ? ladderApiUrl.substring(0, ladderApiUrl.length() - 1)
