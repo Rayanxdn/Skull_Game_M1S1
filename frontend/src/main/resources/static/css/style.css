@@ -100,7 +100,8 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass); bor
 .win { color: var(--ok); font-weight: 700; } .lose { color: var(--danger); font-weight: 700; }
 /* Historique : un joueur par ligne avec son score */
 .history-players { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .9rem; }
-.history-players li { display: grid; grid-template-columns: 6rem 9.5rem 2.6rem 4rem 1fr; align-items: center; gap: .35rem; }
+.history-players li, .hp-head { display: grid; grid-template-columns: 6rem 9.5rem 4rem 4rem 1fr; align-items: center; gap: .35rem; }
+.hp-head span { white-space: nowrap; }
 .history-players .hp-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-players .hp-tags { display: flex; gap: .25rem; flex-wrap: wrap; }
 .history-players .badge { font-size: .62rem; padding: 0 .35rem; }

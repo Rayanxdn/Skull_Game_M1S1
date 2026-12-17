@@ -27,7 +27,11 @@
                     <th>Partie</th>
                     <th>Manches</th>
                     <th>Résultat</th>
-                    <th>Joueurs <span class="hp-legend">· défis réussis · disques restants</span></th>
+                    <th>
+                        <div class="hp-head">
+                            <span>Joueurs</span><span></span><span>Défis</span><span>Disques</span><span></span>
+                        </div>
+                    </th>
                 </tr>
                 </thead>
                 <tbody>
@@ -62,7 +66,7 @@
                                     <span class="sr-only" th:text="'Défis ' + ${p['points']} + '/2'">Défis 1/2</span>
                                 </span>
                                 <span class="hp-stat hp-discs" th:title="${p['discsLeft']} + ' disque(s) restant(s)'"
-                                      th:text="${p['discsLeft']} + ' disq.'">3 disq.</span>
+                                      th:text="${p['discsLeft']}">3</span>
                                 <details th:if="${!p['ai'] and p['playerId'] != null and currentPlayerId != null and !isMe}">
                                     <summary class="btn btn-danger btn-sm">Signaler</summary>
                                     <div class="panel" style="margin-top:.4rem;padding:.75rem">
