@@ -29,6 +29,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.security.access.AccessDeniedException;
 
+import fr.miage.skull.game.client.LadderClient;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -69,6 +70,9 @@ class GameServiceTest {
 
     @Mock
     private MarketClient marketClient;
+
+    @Mock
+    private LadderClient ladderClient;
 
     @InjectMocks
     private GameService gameService;
