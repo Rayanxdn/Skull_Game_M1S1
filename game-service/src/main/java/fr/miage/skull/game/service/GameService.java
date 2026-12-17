@@ -60,6 +60,14 @@ public class GameService {
 
     private final LadderClient ladderClient;
 
+    /** Option « Joueur de l'ombre » : absent (null) tant que l'option est éteinte. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private fr.miage.skull.game.ai.ShadowAiService shadowAi;
+
+    /** Option « Joueur de l'ombre » : apprend le style des joueurs. Absent (null) tant que l'option est éteinte. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private fr.miage.skull.game.style.StyleRecorder styleRecorder;
+
     /**
      * Crée une nouvelle partie en attente ({@link GameStatus#OPEN}), y inscrit automatiquement
      * le joueur créateur en première position puis ajoute les joueurs IA demandés.
@@ -414,7 +422,9 @@ public class GameService {
         List<Disc> aiStack = aiPlayer.stack().stream().map(this::toAiDisc).toList();
 
         AiView view = new AiView(aiHand, aiStack, state.currentBid(), totalDiscsOnTable);
-        AiAction action = aiStrategy.decide(view, random);
+        AiAction action = shadowAi != null
+                ? shadowAi.decide(state, aiPlayer.playerId(), view, random)
+                : aiStrategy.decide(view, random);
 
         return switch (action) {
             case AiAction.PlaceDisc place -> new Move(MoveType.PLACE_DISC, toEngineDisc(place.disc()), null, null);
@@ -437,6 +447,9 @@ public class GameService {
             game.setStatus(GameStatus.FINISHED);
             if (game.getFinishedAt() == null) {
                 game.setFinishedAt(java.time.Instant.now());
+                if (styleRecorder != null) {
+                    styleRecorder.flush(game);
+                }
             }
 
             if (state.winnerId() != null) {

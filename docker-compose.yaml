@@ -45,6 +45,8 @@ services:
       PLAYER_API_URL: http://player-service:8080
       MARKET_API_URL: http://market-service:8080
       LADDER_API_URL: http://ladder-service:8080
+      SKULL_OPTIONS_SHADOW_AI_ENABLED: ${SKULL_OPTIONS_SHADOW_AI_ENABLED:-false}
+      SKULL_OPTIONS_TOURNAMENT_ENABLED: ${SKULL_OPTIONS_TOURNAMENT_ENABLED:-false}
     depends_on:
       db:
         condition: service_healthy
