@@ -23,31 +23,40 @@
             <table>
                 <thead>
                 <tr>
+                    <th>Date</th>
                     <th>Partie</th>
                     <th>Manches</th>
                     <th>Résultat</th>
-                    <th>Participants / Signaler</th>
+                    <th>Joueurs : défis réussis et disques restants</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="g : ${games}">
+                    <td th:text="${g['date'] != null and g['date'] != '' ? g['date'] : '-'}">17/12/2026 20:10</td>
                     <td th:text="'#' + ${g['gameId']}">#1</td>
                     <td th:text="${g['rounds'] != null ? g['rounds'] : '-'}">-</td>
                     <td>
-                        <span th:if="${g['won'] != null}"
-                              th:text="${g['won']} ? 'Victoire' : 'Défaite'"
-                              th:classappend="${g['won']} ? 'win' : 'lose'"></span>
-                        <span th:unless="${g['won'] != null}"
-                              th:text="${g['result'] != null ? g['result'] : '-'}">-</span>
+                        <span th:if="${g['forfeited'] == true}" class="lose">Abandon</span>
+                        <th:block th:unless="${g['forfeited'] == true}">
+                            <span th:if="${g['won'] != null}"
+                                  th:text="${g['won']} ? 'Victoire' : 'Défaite'"
+                                  th:classappend="${g['won']} ? 'win' : 'lose'"></span>
+                            <span th:unless="${g['won'] != null}"
+                                  th:text="${g['result'] != null ? g['result'] : '-'}">-</span>
+                        </th:block>
                     </td>
                     <td>
-                        <div class="row-actions" th:if="${g['participants'] != null}">
-                            <th:block th:each="p : ${g['participants']}">
-                                <span class="chip">
-                                    <span th:text="${p['displayName'] != null ? p['displayName'] : ('Joueur #' + p['playerId'])}">Bob</span>
-                                    <span class="badge" th:if="${p['ai']}">IA</span>
-                                </span>
-                                <details th:if="${!p['ai'] and p['playerId'] != null and currentPlayerId != null and #strings.toString(p['playerId']) != #strings.toString(currentPlayerId)}">
+                        <ul class="history-players" th:if="${g['participants'] != null}">
+                            <li th:each="p : ${g['participants']}"
+                                th:with="isMe=${currentPlayerId != null and p['playerId'] != null and #strings.toString(p['playerId']) == #strings.toString(currentPlayerId)}">
+                                <span class="hp-name" th:text="${p['displayName'] != null ? p['displayName'] : ('Joueur #' + p['playerId'])}">Bob</span>
+                                <span class="badge" th:if="${p['ai']}">IA</span>
+                                <span class="badge badge-ok" th:if="${isMe}">Toi</span>
+                                <span class="badge badge-brass" th:if="${p['winner']}">Vainqueur</span>
+                                <span class="badge badge-danger" th:if="${p['forfeited']}">A quitté</span>
+                                <span class="hp-score"
+                                      th:text="${p['points']} + ' défi(s) réussi(s) · ' + ${p['discsLeft']} + ' disque(s) restant(s)'">1 défi(s) réussi(s) · 3 disque(s) restant(s)</span>
+                                <details th:if="${!p['ai'] and p['playerId'] != null and currentPlayerId != null and !isMe}">
                                     <summary class="btn btn-danger btn-sm">Signaler</summary>
                                     <div class="panel" style="margin-top:.4rem;padding:.75rem">
                                         <form th:action="@{/players/{id}/report(id=${targetPlayerId})}" method="post">
@@ -59,8 +68,8 @@
                                         </form>
                                     </div>
                                 </details>
-                            </th:block>
-                        </div>
+                            </li>
+                        </ul>
                     </td>
                 </tr>
                 </tbody>

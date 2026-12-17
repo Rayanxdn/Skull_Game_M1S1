@@ -139,6 +139,14 @@ class GameViewsTest {
     }
 
     @Test
+    void dateTimeEnHeureDeParis() {
+        assertEquals("17/12/2026 21:10", GameViews.dateTime("2026-12-17T20:10:00Z"));
+        assertEquals("17/12/2026 21:10", GameViews.dateTime("2026-12-17T20:10:00.123456"));
+        assertEquals("", GameViews.dateTime("pas une date"));
+        assertEquals("", GameViews.dateTime(null));
+    }
+
+    @Test
     void themeFolderUtiliseClassicSiMotifAbsent() {
         assertEquals("classic", GameViews.themeFolder(null));
         assertEquals("classic", GameViews.themeFolder(""));
