@@ -1,5 +1,7 @@
 package fr.miage.skull.game.engine;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -7,6 +9,7 @@ import java.util.Optional;
  * challengerId : meilleur enchérisseur pendant les enchères, puis joueur qui tente le défi.
  * recentEvents : derniers événements de la partie (journal), du plus ancien au plus récent.
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record GameState(
         GamePhase phase,
         List<PlayerState> players,
