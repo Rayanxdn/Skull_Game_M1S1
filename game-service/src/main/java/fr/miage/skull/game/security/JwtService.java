@@ -29,16 +29,4 @@ public class JwtService {
                 .getPayload();
     }
 
-    public String generateServiceToken() {
-        java.time.Instant now = java.time.Instant.now();
-        return Jwts.builder()
-                .subject("game-service")
-                .claim("id", 0L)
-                .claim("roles", java.util.List.of("SERVICE"))
-                .claim("pseudo", "game-service")
-                .issuedAt(java.util.Date.from(now))
-                .expiration(java.util.Date.from(now.plusSeconds(60)))
-                .signWith(key)
-                .compact();
-    }
 }

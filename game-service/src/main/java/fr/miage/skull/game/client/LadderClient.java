@@ -4,7 +4,7 @@ import fr.miage.skull.game.engine.GameState;
 import fr.miage.skull.game.engine.PlayerState;
 import fr.miage.skull.game.entity.Game;
 import fr.miage.skull.game.entity.GameParticipant;
-import fr.miage.skull.game.security.JwtService;
+import fr.miage.skull.game.security.ServiceTokenFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -25,11 +25,11 @@ import java.util.stream.Collectors;
 public class LadderClient {
 
     private final RestClient restClient;
-    private final JwtService jwtService;
+    private final ServiceTokenFactory serviceTokenFactory;
 
     public LadderClient(
             @Value("${ladder.api-url:http://localhost:8083}") String ladderApiUrl,
-            JwtService jwtService
+            ServiceTokenFactory serviceTokenFactory
     ) {
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
         requestFactory.setConnectTimeout(Duration.ofSeconds(5));
@@ -43,7 +43,7 @@ public class LadderClient {
                 .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
                 .build();
-        this.jwtService = jwtService;
+        this.serviceTokenFactory = serviceTokenFactory;
     }
 
     /**
@@ -53,7 +53,7 @@ public class LadderClient {
     public boolean sendResult(Game game, GameState state) {
         try {
             LadderResultPayload payload = toPayload(game, state);
-            String serviceToken = jwtService.generateServiceToken();
+            String serviceToken = serviceTokenFactory.create();
 
             restClient.post()
                     .uri("/api/v1/ladder/results")
@@ -90,11 +90,15 @@ public class LadderClient {
                     int points = ps != null ? ps.points() : 0;
                     int discsLeft = ps != null ? ps.discCount() : 0;
 
+                    // Un joueur parti est remplace par une IA mais reste un humain pour le ladder (defaite par abandon)
+                    boolean aiForLadder = p.isAi() && !p.isForfeited();
+                    String ladderName = p.isForfeited() && p.getDisplayName() != null
+                            ? p.getDisplayName().replace(" (IA)", "") : p.getDisplayName();
                     return new LadderResultPayload.ParticipantPayload(
                             p.getSeatOrder(),
-                            p.isAi() ? null : p.getPlayerId(),
-                            p.getDisplayName(),
-                            p.isAi(),
+                            aiForLadder ? null : p.getPlayerId(),
+                            ladderName,
+                            aiForLadder,
                             p.isForfeited(),
                             isWinner,
                             points,

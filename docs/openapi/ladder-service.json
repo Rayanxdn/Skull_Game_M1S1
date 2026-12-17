@@ -1,0 +1,536 @@
+{
+    "openapi": "3.1.0",
+    "servers": [
+        {
+            "url": "http://localhost:8083",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Ladder Service",
+            "description": "Classement, statistiques et historique des parties"
+        }
+    ],
+    "paths": {
+        "/api/v1/ladder/results": {
+            "post": {
+                "tags": [
+                    "Ladder Service"
+                ],
+                "summary": "Enregistrer le r\u00e9sultat d'une partie (SERVICE uniquement)",
+                "operationId": "recordResult",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LadderResultRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "R\u00e9sultat enregistr\u00e9 ou d\u00e9j\u00e0 trait\u00e9 de fa\u00e7on idempotente",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LadderResultResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requ\u00eate invalide",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LadderResultResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Jeton JWT manquant ou invalide",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LadderResultResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Acc\u00e8s r\u00e9serv\u00e9 au r\u00f4le SERVICE",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LadderResultResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/ping": {
+            "get": {
+                "tags": [
+                    "ping-controller"
+                ],
+                "operationId": "ping",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/ladder/ranking": {
+            "get": {
+                "tags": [
+                    "Ladder Service"
+                ],
+                "summary": "Consulter le classement des joueurs humains",
+                "operationId": "getRanking",
+                "parameters": [
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "wins"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Classement r\u00e9cup\u00e9r\u00e9 avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RankingEntryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Param\u00e8tres de tri ou de limite invalides",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RankingEntryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Jeton JWT manquant ou invalide",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/RankingEntryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/ladder/players/{id}/stats": {
+            "get": {
+                "tags": [
+                    "Ladder Service"
+                ],
+                "summary": "Consulter les statistiques d'un joueur",
+                "operationId": "getPlayerStats",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Statistiques r\u00e9cup\u00e9r\u00e9es avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlayerStatsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Jeton JWT manquant ou invalide",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlayerStatsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Acc\u00e8s interdit aux statistiques d'un autre joueur sans r\u00f4le ADMIN",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlayerStatsResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/ladder/players/{id}/history": {
+            "get": {
+                "tags": [
+                    "Ladder Service"
+                ],
+                "summary": "Consulter l'historique des parties d'un joueur",
+                "operationId": "getPlayerHistory",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Historique r\u00e9cup\u00e9r\u00e9 avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PlayerHistoryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Jeton JWT manquant ou invalide",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PlayerHistoryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Acc\u00e8s interdit \u00e0 l'historique d'un autre joueur sans r\u00f4le ADMIN",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/PlayerHistoryResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "LadderParticipantRequest": {
+                "type": "object",
+                "properties": {
+                    "seat": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0
+                    },
+                    "playerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "displayName": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "ai": {
+                        "type": "boolean"
+                    },
+                    "forfeited": {
+                        "type": "boolean"
+                    },
+                    "winner": {
+                        "type": "boolean"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0
+                    },
+                    "discsLeft": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "displayName"
+                ]
+            },
+            "LadderResultRequest": {
+                "type": "object",
+                "properties": {
+                    "gameId": {
+                        "type": "string",
+                        "minLength": 1
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "rounds": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0
+                    },
+                    "participants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LadderParticipantRequest"
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "finishedAt",
+                    "gameId",
+                    "participants"
+                ]
+            },
+            "LadderParticipantResultResponse": {
+                "type": "object",
+                "properties": {
+                    "seat": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "playerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "ai": {
+                        "type": "boolean"
+                    },
+                    "forfeited": {
+                        "type": "boolean"
+                    },
+                    "winner": {
+                        "type": "boolean"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "discsLeft": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "LadderResultResponse": {
+                "type": "object",
+                "properties": {
+                    "gameId": {
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "rounds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "alreadyRecorded": {
+                        "type": "boolean"
+                    },
+                    "participants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LadderParticipantResultResponse"
+                        }
+                    }
+                }
+            },
+            "RankingEntryResponse": {
+                "type": "object",
+                "properties": {
+                    "rank": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "playerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "gamesPlayed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "wins": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "losses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "winRatio": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "PlayerStatsResponse": {
+                "type": "object",
+                "properties": {
+                    "playerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "gamesPlayed": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "wins": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "losses": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "winRatio": {
+                        "type": "number",
+                        "format": "double"
+                    }
+                }
+            },
+            "PlayerHistoryResponse": {
+                "type": "object",
+                "properties": {
+                    "gameId": {
+                        "type": "string"
+                    },
+                    "finishedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "rounds": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "won": {
+                        "type": "boolean"
+                    },
+                    "forfeited": {
+                        "type": "boolean"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "discsLeft": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "participants": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LadderParticipantResultResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

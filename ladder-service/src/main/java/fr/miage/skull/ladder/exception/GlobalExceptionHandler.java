@@ -93,6 +93,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Gère les corps de requête illisibles ou incomplets (JSON invalide, champ obligatoire absent).
+     *
+     * @param ex l'exception levée à la lecture du corps
+     * @return un objet {@link ProblemDetail} avec le statut HTTP 400 (Bad Request)
+     */
+    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableBody(org.springframework.http.converter.HttpMessageNotReadableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Corps de requête illisible ou incomplet");
+        problem.setTitle("Requête Invalide");
+        problem.setType(URI.create("https://api.skull.miage.fr/errors/bad-request"));
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
+
+    /**
      * Filet de sécurité capturant toute exception inattendue afin d'éviter
      * d'exposer des détails techniques internes au client.
      *
@@ -101,6 +117,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUncaughtException(Exception ex) {
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class).error("Erreur inattendue", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "Une erreur interne est survenue sur le serveur"

@@ -96,7 +96,7 @@ public class LadderService {
             candidates = playerStatsRepository.findByGamesPlayedGreaterThan(0).stream()
                     .sorted(Comparator
                             .comparingDouble(LadderPlayerStats::getWinRatio).reversed()
-                            .thenComparingInt(LadderPlayerStats::getWins).reversed()
+                            .thenComparing(Comparator.comparingInt(LadderPlayerStats::getWins).reversed())
                             .thenComparingLong(LadderPlayerStats::getPlayerId))
                     .limit(resolvedLimit)
                     .toList();
