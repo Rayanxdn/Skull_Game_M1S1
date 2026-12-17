@@ -12,15 +12,42 @@ import java.util.Map;
  */
 public final class GameViews {
 
-    public static final Map<String, String> THEME_LABELS = Map.of(
-            "CLASSIC", "Classique",
-            "MUERTOS", "Día de los Muertos",
-            "CELTIQUE", "Celtique");
+    public static final Map<String, String> THEME_LABELS = Map.ofEntries(
+            Map.entry("CLASSIC", "Classique"),
+            Map.entry("MUERTOS", "Día de los Muertos"),
+            Map.entry("CELTIQUE", "Celtique"),
+            Map.entry("NEON", "Néon"),
+            Map.entry("SAMOURAI", "Samouraï"),
+            Map.entry("GOTHIQUE", "Gothique"),
+            Map.entry("PHARAON", "Pharaon"),
+            Map.entry("VIKING", "Viking"),
+            Map.entry("ZELLIGE", "Zellige"),
+            Map.entry("MAYA", "Maya"),
+            Map.entry("KENTE", "Kente"),
+            Map.entry("RANGOLI", "Rangoli"),
+            Map.entry("OLYMPE", "Olympe"),
+            Map.entry("PORCELAINE", "Porcelaine"),
+            Map.entry("PERSAN", "Persan")
+    );
 
     private static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("dd/MM/yyyy").withZone(ZoneId.of("Europe/Paris"));
 
     private GameViews() {
+    }
+
+    /**
+     * Retourne le dossier graphique du thème.
+     * Utilise le thème classique si le motif est absent ou inconnu.
+     */
+    public static String themeFolder(Object value) {
+        String code = String.valueOf(value)
+                .trim()
+                .toUpperCase(java.util.Locale.ROOT);
+
+        return THEME_LABELS.containsKey(code)
+                ? code.toLowerCase(java.util.Locale.ROOT)
+                : "classic";
     }
 
     public static Long asLong(Object value) {

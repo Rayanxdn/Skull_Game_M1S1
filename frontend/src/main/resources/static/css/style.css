@@ -237,3 +237,74 @@ button.pile:hover .disc { box-shadow: 0 0 0 5px var(--brass), var(--lift); }
   .hand-card { width: 70px; height: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ===== Boutique : aperçus des motifs culturels ===== */
+
+.theme-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-bottom: 1.2rem;
+}
+
+.theme-preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+}
+
+.theme-disc {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--disc-face);
+  border: 2px solid var(--brass);
+  box-shadow: var(--lift);
+  transition: transform .2s;
+}
+
+.theme-disc.skull {
+  background: #3a1418;
+  border-color: var(--danger);
+}
+
+.theme-disc img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+}
+
+.theme-disc:hover {
+  transform: scale(1.08);
+}
+
+/* ===== Motifs personnalisés des disques en partie ===== */
+
+/* Motifs présents dans la main du joueur */
+.medal img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Motifs des disques retournés */
+.mini img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+}
+
+/* Motifs affichés pendant les animations */
+.ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}

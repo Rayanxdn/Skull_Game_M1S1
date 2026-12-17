@@ -67,6 +67,9 @@ class GameServiceTest {
     @Mock
     private GameMapper gameMapper;
 
+    @Mock
+    private MarketClient marketClient;
+
     @InjectMocks
     private GameService gameService;
 
@@ -77,6 +80,7 @@ class GameServiceTest {
         view = mock(GameViewResponse.class);
         when(gameRepository.save(any(Game.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(gameMapper.toFilteredView(any(Game.class), any())).thenReturn(view);
+        when(marketClient.getAvailableThemes()).thenReturn(Themes.BASE);
     }
 
     // ------------------------------------------------------------------
@@ -210,6 +214,41 @@ class GameServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> gameService.createGame(request, 10L, "Rania"));
     }
+
+    @Test
+    void createGame_motifAchete_accepte() {
+        when(marketClient.getAvailableThemes()).thenReturn(List.of("CLASSIC", "MUERTOS", "CELTIQUE", "SAMOURAI"));
+
+        CreateGameRequest request = new CreateGameRequest(3, 0, "SAMOURAI", "CLASSIC");
+
+        gameService.createGame(request, 10L, "Rania");
+
+        ArgumentCaptor<Game> captor = ArgumentCaptor.forClass(Game.class);
+        verify(gameRepository).save(captor.capture());
+
+        GameParticipant creator = captor.getValue().getParticipants().get(0);
+
+        assertEquals("SAMOURAI", creator.getFlowerTheme());
+        assertEquals("CLASSIC", creator.getSkullTheme());
+    }
+
+    @Test
+    void createGame_motifNonAchete_refuse() {
+        CreateGameRequest request = new CreateGameRequest(3, 0, "SAMOURAI", "CLASSIC");
+
+        assertThrows(IllegalArgumentException.class,() -> gameService.createGame(request, 10L, "Rania"));
+
+        verify(gameRepository, never()).save(any());}
+
+    @Test
+    void getAvailableThemes_retourneLesMotifsDuMarket() {
+        List<String> availableThemes = List.of("CLASSIC", "MUERTOS", "CELTIQUE", "PHARAON");
+
+        when(marketClient.getAvailableThemes()).thenReturn(availableThemes);
+
+        assertEquals(availableThemes, gameService.getAvailableThemes());
+
+        verify(marketClient).getAvailableThemes();}
 
     // ------------------------------------------------------------------
     // listGames / getGame

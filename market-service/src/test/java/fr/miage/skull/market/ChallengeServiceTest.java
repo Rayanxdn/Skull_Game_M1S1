@@ -136,4 +136,146 @@ class ChallengeServiceTest {
 
         assertThat(consumed.getPlayerId()).isEqualTo(1L);
     }
+
+
+    @Test
+    void generatedChallengesHavePositiveAnswers() {
+
+        ChallengeService service = new ChallengeService();
+
+        for (int i = 0; i < 500; i++) {
+
+            Challenge ch = service.create(1L, "NEON");
+
+            assertThat(ch.getOperation()).isNotBlank();
+
+            assertThat(ch.getExpectedAnswer())
+                    .isGreaterThan(0);
+
+            service.consume(ch.getId(), 1L);
+        }
+    }
+
+
+    @Test
+    void generatedChallengesHaveUniqueIdentifiers() {
+
+        ChallengeService service = new ChallengeService();
+
+        java.util.Set<UUID> identifiers =
+                new java.util.HashSet<>();
+
+        for (int i = 0; i < 100; i++) {
+
+            Challenge ch = service.create(1L, "NEON");
+
+            assertThat(identifiers.add(ch.getId()))
+                    .isTrue();
+
+            service.consume(ch.getId(), 1L);
+        }
+    }
+
+
+    @Test
+    void generatedChallengesHaveCorrectAnswers() {
+
+        ChallengeService service = new ChallengeService();
+
+        for (int i = 0; i < 1000; i++) {
+
+            Challenge ch = service.create(1L, "NEON");
+
+            String op = ch.getOperation();
+
+            int expected;
+
+            if (op.contains(",")) {
+
+                // Suite géométrique
+                String[] terms = op.split(",");
+
+                int first = Integer.parseInt(terms[0].trim());
+                int second = Integer.parseInt(terms[1].trim());
+                int third = Integer.parseInt(terms[2].trim());
+                int fourth = Integer.parseInt(terms[3].trim());
+
+                int ratio = second / first;
+
+                assertThat(ratio).isBetween(2, 3);
+                assertThat(second).isEqualTo(first * ratio);
+                assertThat(third).isEqualTo(second * ratio);
+                assertThat(fourth).isEqualTo(third * ratio);
+
+                expected = fourth * ratio;
+
+            } else if (op.startsWith("?")) {
+
+                // Nombre manquant
+                String[] p = op.split(" ");
+
+                expected = Integer.parseInt(p[4])
+                        - Integer.parseInt(p[2]);
+
+            } else if (op.startsWith("(")) {
+
+                // Parenthèses
+                String[] p = op
+                        .replace("(", "")
+                        .replace(")", "")
+                        .split(" ");
+
+                expected = (
+                        Integer.parseInt(p[0])
+                                + Integer.parseInt(p[2])
+                ) * Integer.parseInt(p[4]);
+
+            } else {
+
+                String[] p = op.split(" ");
+
+                int a = Integer.parseInt(p[0]);
+                int b = Integer.parseInt(p[2]);
+
+                if (p.length == 5) {
+
+                    // Priorité opératoire
+                    expected = a + b * Integer.parseInt(p[4]);
+
+                } else {
+
+                    // Opérations simples
+                    expected = switch (p[1]) {
+
+                        case "+" -> a + b;
+
+                        case "-" -> a - b;
+
+                        case "x" -> a * b;
+
+                        case "/" -> {
+
+                            assertThat(b).isNotZero();
+                            assertThat(a % b).isZero();
+
+                            yield a / b;
+                        }
+
+                        default -> throw new IllegalArgumentException(
+                                "Opération inconnue : " + op
+                        );
+                    };
+                }
+            }
+
+            assertThat(ch.getExpectedAnswer())
+                    .as("Vérification du défi : %s", op)
+                    .isEqualTo(expected);
+
+            service.consume(ch.getId(), 1L);
+        }
+    }
+
+
+
 }

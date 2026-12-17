@@ -1,3 +1,4 @@
+
 package fr.miage.skull.market.service;
 
 import fr.miage.skull.market.domain.Challenge;
@@ -30,7 +31,7 @@ public class ChallengeService {
         String operation;
         int result;
 
-        switch (random.nextInt(4)) {
+        switch (random.nextInt(8)) {
 
             // Addition
             case 0 -> {
@@ -52,7 +53,7 @@ public class ChallengeService {
             }
 
             // Division exacte
-            default -> {
+            case 3 -> {
                 int divisor = random.nextInt(8) + 2;
                 int quotient = random.nextInt(19) + 2;
 
@@ -60,6 +61,47 @@ public class ChallengeService {
                         + " / " + divisor;
 
                 result = quotient;
+            }
+
+            // Priorité opératoire
+            case 4 -> {
+                int c = random.nextInt(8) + 2;
+                int d = random.nextInt(8) + 2;
+
+                operation = a + " + " + c + " x " + d;
+                result = a + c * d;
+            }
+
+            // Calcul avec parenthèses
+            case 5 -> {
+                int c = random.nextInt(10) + 1;
+                int d = random.nextInt(8) + 2;
+
+                operation = "(" + a + " + " + c + ") x " + d;
+                result = (a + c) * d;
+            }
+
+            // Nombre manquant
+            case 6 -> {
+                operation = "? + " + b + " = " + (a + b);
+                result = a;
+            }
+
+            // Suite géométrique
+            default -> {
+                int first = random.nextInt(5) + 1;
+                int ratio = random.nextInt(2) + 2;
+
+                int second = first * ratio;
+                int third = second * ratio;
+                int fourth = third * ratio;
+
+                operation = first + ", "
+                        + second + ", "
+                        + third + ", "
+                        + fourth + ", ?";
+
+                result = fourth * ratio;
             }
         }
 

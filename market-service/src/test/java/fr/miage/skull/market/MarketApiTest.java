@@ -23,6 +23,15 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
+import fr.miage.skull.market.domain.PurchasedThemeRepository;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+
+
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:markettest;DB_CLOSE_DELAY=-1",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -38,6 +47,8 @@ class MarketApiTest {
 
     @Autowired
     MockMvc mvc;
+    @Autowired
+    PurchasedThemeRepository purchased;
 
     private final ObjectMapper json = new ObjectMapper();
 
@@ -63,14 +74,67 @@ class MarketApiTest {
                 );
     }
 
+
     /**
      * Résout l'opération comme le ferait un joueur.
      * Test en boîte noire.
+     * Compatible avec les huit catégories de défis.
      */
     private int solve(String op) {
 
+        // Suite géométrique
+        if (op.contains(",")) {
+
+            String[] terms = op.split(",");
+
+            int first = Integer.parseInt(terms[0].trim());
+            int second = Integer.parseInt(terms[1].trim());
+            int last = Integer.parseInt(terms[3].trim());
+
+            int ratio = second / first;
+
+            return last * ratio;
+        }
+
+        // Nombre manquant
+        if (op.startsWith("?")) {
+
+            String[] p = op.split(" ");
+
+            int known = Integer.parseInt(p[2]);
+            int total = Integer.parseInt(p[4]);
+
+            return total - known;
+        }
+
+        // Calcul avec parenthèses
+        if (op.startsWith("(")) {
+
+            String[] p = op
+                    .replace("(", "")
+                    .replace(")", "")
+                    .split(" ");
+
+            int a = Integer.parseInt(p[0]);
+            int b = Integer.parseInt(p[2]);
+            int c = Integer.parseInt(p[4]);
+
+            return (a + b) * c;
+        }
+
         String[] p = op.split(" ");
 
+        // Priorité opératoire
+        if (p.length == 5) {
+
+            int a = Integer.parseInt(p[0]);
+            int b = Integer.parseInt(p[2]);
+            int c = Integer.parseInt(p[4]);
+
+            return a + b * c;
+        }
+
+        // Opérations simples
         int a = Integer.parseInt(p[0]);
         int b = Integer.parseInt(p[2]);
 
@@ -84,6 +148,29 @@ class MarketApiTest {
             );
         };
     }
+
+
+    @Test
+    void solverSupportsAllEightChallengeTypes() {
+
+        assertThat(solve("42 + 36")).isEqualTo(78);
+
+        assertThat(solve("85 - 32")).isEqualTo(53);
+
+        assertThat(solve("17 x 4")).isEqualTo(68);
+
+        assertThat(solve("108 / 9")).isEqualTo(12);
+
+        assertThat(solve("12 + 5 x 3")).isEqualTo(27);
+
+        assertThat(solve("(12 + 8) x 3")).isEqualTo(60);
+
+        assertThat(solve("? + 24 = 67")).isEqualTo(43);
+
+        assertThat(solve("3, 6, 12, 24, ?")).isEqualTo(48);
+    }
+
+
 
     private JsonNode startPurchase(Long playerId, String code)
             throws Exception {
@@ -294,4 +381,108 @@ class MarketApiTest {
                 )
                 .andExpect(status().isForbidden());
     }
+
+
+    @Test
+    void secondPurchaseDoesNotOverwriteFirstPurchase()
+            throws Exception {
+
+        Long alice = 1L;
+        Long bob = 2L;
+
+        // Les deux joueurs obtiennent un défi
+        // avant que le thème soit débloqué.
+        JsonNode first = startPurchase(alice, "PHARAON");
+        JsonNode second = startPurchase(bob, "PHARAON");
+
+        int firstAnswer = solve(first.get("operation").asText());
+        int secondAnswer = solve(second.get("operation").asText());
+
+        // Le premier joueur débloque le thème.
+        answer(alice, first.get("challengeId").asText(), firstAnswer)
+                .andExpect(status().isOk());
+
+        // Le deuxième joueur ne peut pas écraser l'achat.
+        answer(bob, second.get("challengeId").asText(), secondAnswer)
+                .andExpect(status().isConflict());
+
+        // Le premier acheteur reste enregistré.
+        assertThat(purchased.findById("PHARAON")
+                .orElseThrow()
+                .getPurchasedBy())
+                .isEqualTo(alice);
+
+        // Le deuxième défi a également été consommé.
+        answer(bob, second.get("challengeId").asText(), secondAnswer)
+                .andExpect(status().isNotFound());
+    }
+
+
+    @Test
+    void concurrentPurchasesOnlyUnlockThemeOnce()
+            throws Exception {
+
+        Long alice = 1L;
+        Long bob = 2L;
+
+        JsonNode first = startPurchase(alice, "VIKING");
+        JsonNode second = startPurchase(bob, "VIKING");
+
+        String firstId = first.get("challengeId").asText();
+        String secondId = second.get("challengeId").asText();
+
+        int firstAnswer = solve(first.get("operation").asText());
+        int secondAnswer = solve(second.get("operation").asText());
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        CountDownLatch start = new CountDownLatch(1);
+
+        try {
+
+            Future<Integer> firstStatus = executor.submit(() -> {
+
+                start.await();
+
+                return answer(alice, firstId, firstAnswer)
+                        .andReturn()
+                        .getResponse()
+                        .getStatus();
+            });
+
+            Future<Integer> secondStatus = executor.submit(() -> {
+
+                start.await();
+
+                return answer(bob, secondId, secondAnswer)
+                        .andReturn()
+                        .getResponse()
+                        .getStatus();
+            });
+
+            // Lance les deux réponses simultanément.
+            start.countDown();
+
+            int statusAlice = firstStatus.get(10, TimeUnit.SECONDS);
+            int statusBob = secondStatus.get(10, TimeUnit.SECONDS);
+
+            // Un seul joueur réussit l'achat.
+            assertThat(List.of(statusAlice, statusBob))
+                    .containsExactlyInAnyOrder(200, 409);
+
+            Long winner = statusAlice == 200 ? alice : bob;
+
+            // L'acheteur enregistré est celui qui a réussi.
+            assertThat(purchased.findById("VIKING")
+                    .orElseThrow()
+                    .getPurchasedBy())
+                    .isEqualTo(winner);
+
+        } finally {
+
+            executor.shutdownNow();
+        }
+    }
+
+
 }

@@ -60,6 +60,8 @@ public final class GameTable {
         t.put("iWon", finished && mySeatId != null && mySeatId.equals(winnerSeat));
         t.put("winReason", finished ? winReason(game, winnerSeat) : "");
         t.put("hand", hand(mySeat));
+        t.put("myFlowerTheme", GameViews.themeFolder(mySeat == null ? null : mySeat.get("flowerTheme")));
+        t.put("mySkullTheme", GameViews.themeFolder(mySeat == null ? null : mySeat.get("skullTheme")));
         t.put("actions", actions);
         t.put("journal", journal(game));
         t.put("animEvents", animEvents(game));
@@ -91,6 +93,8 @@ public final class GameTable {
             Map<String, Object> s = new HashMap<>();
             s.put("id", id);
             s.put("name", String.valueOf(p.get("displayName")));
+            s.put("flowerTheme", GameViews.themeFolder(p.get("flowerTheme")));
+            s.put("skullTheme", GameViews.themeFolder(p.get("skullTheme")));
             s.put("initial", initial(String.valueOf(p.get("displayName"))));
             s.put("revealable", revealIds.contains(id));
             s.put("peek", id != null && id.equals(mySeatId) ? peek(p.get("myStack")) : "");

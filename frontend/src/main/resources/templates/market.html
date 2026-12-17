@@ -84,15 +84,27 @@
                      class="panel"
                      style="text-align:center; margin:0">
 
-                <div style="font-size:3rem"
-                     th:text="${t['code'] == 'CLASSIC' ? '☠️' :
-                               t['code'] == 'MUERTOS' ? '💀' :
-                               t['code'] == 'CELTIQUE' ? '🍀' :
-                               t['code'] == 'SAMOURAI' ? '⚔️' :
-                               t['code'] == 'NEON' ? '⚡' :
-                               t['code'] == 'GOTHIQUE' ? '🦇' :
-                               t['code'] == 'PHARAON' ? '🏺' :
-                               t['code'] == 'VIKING' ? '🛡️' : '🎨'}">
+                <!-- Aperçu des motifs du thème -->
+                <div class="theme-preview">
+
+                    <div class="theme-preview-item">
+        <span class="theme-disc flower">
+            <img th:src="@{/images/themes/{theme}/flower.svg(theme=${#strings.toLowerCase(t['code'])})}"
+                 alt="Motif de fleur"
+                 loading="lazy">
+        </span>
+                        <span class="mono">Fleur</span>
+                    </div>
+
+                    <div class="theme-preview-item">
+        <span class="theme-disc skull">
+            <img th:src="@{/images/themes/{theme}/skull.svg(theme=${#strings.toLowerCase(t['code'])})}"
+                 alt="Motif de crâne"
+                 loading="lazy">
+        </span>
+                        <span class="mono">Crâne</span>
+                    </div>
+
                 </div>
 
                 <h2 th:text="${t['name']}">Motif</h2>
