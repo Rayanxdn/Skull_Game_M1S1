@@ -5,6 +5,7 @@ import fr.miage.skull.game.ai.AiStrategy;
 import fr.miage.skull.game.ai.AiView;
 import fr.miage.skull.game.ai.Disc;
 import fr.miage.skull.game.ai.StandardAiStrategy;
+import fr.miage.skull.game.client.LadderClient;
 import fr.miage.skull.game.dto.CreateGameRequest;
 import fr.miage.skull.game.dto.GameViewResponse;
 import fr.miage.skull.game.dto.JoinGameRequest;
@@ -55,6 +56,8 @@ public class GameService {
 
     private final AiStrategy aiStrategy = new StandardAiStrategy();
     private final Random random = new SecureRandom();
+
+    private final LadderClient ladderClient;
 
     /**
      * Crée une nouvelle partie en attente ({@link GameStatus#OPEN}), y inscrit automatiquement
@@ -431,6 +434,9 @@ public class GameService {
 
         if (state.phase() == GamePhase.FINISHED) {
             game.setStatus(GameStatus.FINISHED);
+            if (game.getFinishedAt() == null) {
+                game.setFinishedAt(java.time.Instant.now());
+            }
 
             if (state.winnerId() != null) {
                 game.getParticipants().stream()
@@ -441,6 +447,10 @@ public class GameService {
                                 game.setWinnerId(winner.getPlayerId());
                             }
                         });
+            }
+            if (!game.isResultSent()) {
+                boolean sent = ladderClient.sendResult(game, state);
+                game.setResultSent(sent);
             }
         }
     }
@@ -550,5 +560,25 @@ public class GameService {
      */
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    /**
+     * Retente périodiquement l'envoi vers le {@code ladder-service} pour les parties
+     * terminées dont le résultat n'a pas encore été transmis avec succès ({@code resultSent = false}).
+     * <p>
+     * L'idempotence côté {@code ladder-service} sur l'identifiant de partie garantit
+     * qu'aucun doublon n'est créé en cas de réessai.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(initialDelay = 15_000, fixedDelay = 30_000)
+    public void retryUnsentResults() {
+        List<Game> pendingGames = gameRepository.findByStatusAndResultSentFalse(GameStatus.FINISHED);
+        for (Game game : pendingGames) {
+            GameState state = gameMapper.deserializeState(game.getStateJson());
+            boolean sent = ladderClient.sendResult(game, state);
+            if (sent) {
+                game.setResultSent(true);
+                gameRepository.save(game);
+            }
+        }
     }
 }
