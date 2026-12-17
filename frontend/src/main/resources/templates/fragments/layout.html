@@ -24,6 +24,7 @@
         <a th:href="@{/games/new}">Créer une partie</a>
         <a th:href="@{/ranking}">Classement</a>
         <a th:href="@{/players/{id}/history(id=${session.playerId})}">Historique</a>
+        <a th:href="@{/market}">Boutique</a>
         <a th:if="${isAdmin}" th:href="@{/admin}">Administration</a>
     </div>
     <div class="nav-right">
