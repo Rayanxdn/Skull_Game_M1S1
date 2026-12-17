@@ -27,7 +27,7 @@
                     <th>Partie</th>
                     <th>Manches</th>
                     <th>Résultat</th>
-                    <th>Joueurs : défis réussis et disques restants</th>
+                    <th>Joueurs <span class="hp-legend">· défis réussis · disques restants</span></th>
                 </tr>
                 </thead>
                 <tbody>
@@ -50,12 +50,19 @@
                             <li th:each="p : ${g['participants']}"
                                 th:with="isMe=${currentPlayerId != null and p['playerId'] != null and #strings.toString(p['playerId']) == #strings.toString(currentPlayerId)}">
                                 <span class="hp-name" th:text="${p['displayName'] != null ? p['displayName'] : ('Joueur #' + p['playerId'])}">Bob</span>
-                                <span class="badge" th:if="${p['ai']}">IA</span>
-                                <span class="badge badge-ok" th:if="${isMe}">Toi</span>
-                                <span class="badge badge-brass" th:if="${p['winner']}">Vainqueur</span>
-                                <span class="badge badge-danger" th:if="${p['forfeited']}">A quitté</span>
-                                <span class="hp-score"
-                                      th:text="${p['points']} + ' défi(s) réussi(s) · ' + ${p['discsLeft']} + ' disque(s) restant(s)'">1 défi(s) réussi(s) · 3 disque(s) restant(s)</span>
+                                <span class="hp-tags">
+                                    <span class="badge" th:if="${p['ai']}">IA</span>
+                                    <span class="badge badge-ok" th:if="${isMe}">Toi</span>
+                                    <span class="badge badge-brass" th:if="${p['winner']}">Vainqueur</span>
+                                    <span class="badge badge-danger" th:if="${p['forfeited']}">A quitté</span>
+                                </span>
+                                <span class="hp-stat pips" th:title="${p['points']} + ' défi(s) réussi(s) sur 2'">
+                                    <i class="pip" th:classappend="${p['points'] >= 1} ? 'on' : ''"></i>
+                                    <i class="pip" th:classappend="${p['points'] >= 2} ? 'on' : ''"></i>
+                                    <span class="sr-only" th:text="'Défis ' + ${p['points']} + '/2'">Défis 1/2</span>
+                                </span>
+                                <span class="hp-stat hp-discs" th:title="${p['discsLeft']} + ' disque(s) restant(s)'"
+                                      th:text="${p['discsLeft']} + ' disq.'">3 disq.</span>
                                 <details th:if="${!p['ai'] and p['playerId'] != null and currentPlayerId != null and !isMe}">
                                     <summary class="btn btn-danger btn-sm">Signaler</summary>
                                     <div class="panel" style="margin-top:.4rem;padding:.75rem">

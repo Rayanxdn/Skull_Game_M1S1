@@ -99,11 +99,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass); bor
 .badge-danger { background: var(--danger-tint); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 .win { color: var(--ok); font-weight: 700; } .lose { color: var(--danger); font-weight: 700; }
 /* Historique : un joueur par ligne avec son score */
-.history-players { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
-.history-players li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.history-players .hp-name { font-weight: 600; }
-.history-players .hp-score { color: var(--muted); font-size: .85rem; }
-.history-players details { margin-left: auto; }
+.history-players { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .9rem; }
+.history-players li { display: grid; grid-template-columns: 6rem 9.5rem 2.6rem 4rem 1fr; align-items: center; gap: .35rem; }
+.history-players .hp-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-players .hp-tags { display: flex; gap: .25rem; flex-wrap: wrap; }
+.history-players .badge { font-size: .62rem; padding: 0 .35rem; }
+.history-players .hp-discs { color: var(--muted); font-family: var(--font-label); font-size: .78rem; min-width: 3.5rem; }
+.history-players details { justify-self: end; }
+.history-players summary.btn { margin-top: 0; min-height: 28px; padding: .1rem .6rem; }
+.hp-legend { text-transform: none; letter-spacing: 0; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
 .stat { background: var(--surface); border: 1px solid var(--outline-soft); border-radius: var(--radius-lg); padding: 1rem 1.2rem; }
 .stat .value { font-family: var(--font-title); font-size: 2rem; color: var(--brass); line-height: 1.1; }
