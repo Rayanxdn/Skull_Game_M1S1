@@ -82,6 +82,24 @@ public class AdminController {
         return "admin";
     }
 
+    @PostMapping("/reports/{id}/dismiss")
+    public String dismiss(@PathVariable Long id, HttpSession session, RedirectAttributes redirect) {
+        if (!isAdmin(session)) {
+            return "redirect:/dashboard?forbidden";
+        }
+        try {
+            api.dismissReport(id, token(session));
+            redirect.addFlashAttribute("success", "Signalement classé sans suite.");
+        } catch (ApiException e) {
+            if (e.getStatus() == 401 || e.getStatus() == 403) {
+                session.invalidate();
+                return "redirect:/login?expired";
+            }
+            redirect.addFlashAttribute("error", e.getStatus() == 404 ? "Signalement introuvable." : message(e));
+        }
+        return "redirect:/admin";
+    }
+
     @PostMapping("/players/{id}/ban")
     public String ban(@PathVariable Long id, @RequestParam boolean banned,
                       HttpSession session, RedirectAttributes redirect) {

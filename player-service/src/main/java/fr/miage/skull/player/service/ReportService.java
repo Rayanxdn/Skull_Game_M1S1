@@ -79,6 +79,17 @@ public class ReportService {
                 .toList();
     }
 
+    /** Classe un signalement sans suite : il devient « Traité » sans que le joueur soit banni. */
+    @Transactional
+    public ReportResponseDto dismissReport(Long reportId) {
+        Report report = reportRepository.findById(reportId)
+                .orElseThrow(() -> new RessourceNotFoundException("Signalement introuvable"));
+        if (report.getStatus() == ReportStatus.OPEN) {
+            report.setStatus(ReportStatus.TREATED);
+        }
+        return new ReportResponseDto(report);
+    }
+
     @Transactional
     public void markReportsAsTreated(Long reportedPlayerId) {
         List<Report> openReports =

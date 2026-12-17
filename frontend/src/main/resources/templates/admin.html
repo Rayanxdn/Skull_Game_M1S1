@@ -86,6 +86,13 @@
                                 Bannir
                             </button>
                         </form>
+                        <form th:if="${r['status'] == 'OPEN'}"
+                              th:action="@{/admin/reports/{id}/dismiss(id=${r['id']})}"
+                              method="post">
+                            <button type="submit" class="btn btn-sm btn-ghost">
+                                Classer sans suite
+                            </button>
+                        </form>
                         <span th:if="${r['status'] == 'TREATED'}">
                             Traité
                         </span>

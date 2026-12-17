@@ -79,6 +79,25 @@ class AdminControllerTest {
     }
 
     @Test
+    void admin_canDismissAReport() throws Exception {
+        mvc.perform(post("/admin/reports/5/dismiss")
+                        .sessionAttr(SessionKeys.ROLES, List.of("ADMIN"))
+                        .sessionAttr(SessionKeys.TOKEN, "tok"))
+                .andExpect(redirectedUrl("/admin"))
+                .andExpect(flash().attribute("success", "Signalement classé sans suite."));
+        verify(api).dismissReport(5L, "tok");
+    }
+
+    @Test
+    void normalUser_cannotDismissAReport() throws Exception {
+        mvc.perform(post("/admin/reports/5/dismiss")
+                        .sessionAttr(SessionKeys.ROLES, List.of("USER"))
+                        .sessionAttr(SessionKeys.TOKEN, "tok"))
+                .andExpect(redirectedUrl("/dashboard?forbidden"));
+        verify(api, never()).dismissReport(anyLong(), anyString());
+    }
+
+    @Test
     void admin_canBanAPlayer() throws Exception {
         mvc.perform(post("/admin/players/7/ban").param("banned", "true")
                         .sessionAttr(SessionKeys.ROLES, List.of("ADMIN"))

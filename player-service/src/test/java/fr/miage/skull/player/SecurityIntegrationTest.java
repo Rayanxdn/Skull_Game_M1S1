@@ -312,6 +312,41 @@ class SecurityIntegrationTest {
 
 
     @Test
+    void dismissReport_userGets403_adminClosesItWithoutBan() throws Exception {
+        long reportedPlayerId = register("Accuse", uniqueEmail());
+        String reporterEmail = uniqueEmail();
+        register("Plaignant", reporterEmail);
+        String reporterToken = loginToken(reporterEmail, PASSWORD);
+
+        String response = mockMvc.perform(post("/api/v1/players/" + reportedPlayerId + "/report")
+                        .header("Authorization", bearer(reporterToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Signalement infondé\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long reportId = objectMapper.readTree(response).get("id").asLong();
+
+        mockMvc.perform(put("/api/v1/reports/" + reportId + "/dismiss")
+                        .header("Authorization", bearer(reporterToken)))
+                .andExpect(status().isForbidden());
+
+        String adminToken = loginToken("admin@test.local", "AdminTest123!");
+        mockMvc.perform(put("/api/v1/reports/" + reportId + "/dismiss")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("TREATED"));
+
+        mockMvc.perform(put("/api/v1/reports/999999/dismiss")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isNotFound());
+
+        // le joueur signalé n'est pas banni : il peut toujours être consulté par l'admin
+        mockMvc.perform(get("/api/v1/players/" + reportedPlayerId).header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.banned").value(false));
+    }
+
+    @Test
     void banningPlayer_marksOpenReportsAsTreated() throws Exception {
         // Créer le joueur qui sera signalé
         long reportedPlayerId = register(
