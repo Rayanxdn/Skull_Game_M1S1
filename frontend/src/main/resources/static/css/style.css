@@ -63,6 +63,11 @@ input[type=text], input[type=email], input[type=password], input[type=number], s
   border: 1px solid var(--outline); border-radius: var(--radius); font: inherit; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass); border-color: transparent; }
 .field-error { color: var(--danger); font-size: .82rem; margin: .3rem 0 0; }
+/* Création de partie : résumé des places et des IA */
+.form-summary { margin: 1rem 0 0; padding: .6rem .8rem; border-radius: var(--radius); background: var(--brass-tint);
+  border: 1px solid transparent; font-size: .9rem; }
+.form-summary:empty { display: none; }
+.form-summary.warn { border-color: var(--warning); }
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin-top: 1.2rem;

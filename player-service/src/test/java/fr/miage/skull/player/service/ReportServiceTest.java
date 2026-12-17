@@ -117,6 +117,15 @@ class ReportServiceTest {
     }
 
     @Test
+    void reportDateIsStoredInUtc() {
+        Report report = new Report(reporter, reportedPlayer, "Comportement suspect", 10L);
+        java.time.LocalDateTime utcNow = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC);
+
+        long gap = Math.abs(java.time.Duration.between(report.getCreatedAt(), utcNow).getSeconds());
+        assertTrue(gap < 60, "la date doit être en UTC");
+    }
+
+    @Test
     void openReportsAreMarkedAsTreated() {
         Report report = new Report(
                 reporter,

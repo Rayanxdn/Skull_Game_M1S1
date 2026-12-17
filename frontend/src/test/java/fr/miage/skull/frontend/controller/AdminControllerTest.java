@@ -64,6 +64,21 @@ class AdminControllerTest {
     }
 
     @Test
+    @SuppressWarnings("unchecked")
+    void admin_reportDateIsShownInParisTime() throws Exception {
+        when(api.listReports("tok")).thenReturn(
+                List.of(Map.of("id", 1, "createdAt", "2026-12-17T20:10:00.123456", "status", "OPEN")));
+
+        var result = mvc.perform(get("/admin").sessionAttr(SessionKeys.ROLES, List.of("ADMIN"))
+                        .sessionAttr(SessionKeys.TOKEN, "tok"))
+                .andExpect(status().isOk())
+                .andReturn();
+        List<Map<String, Object>> reports =
+                (List<Map<String, Object>>) result.getModelAndView().getModel().get("reports");
+        org.junit.jupiter.api.Assertions.assertEquals("17/12/2026 21:10", reports.get(0).get("date"));
+    }
+
+    @Test
     void admin_canBanAPlayer() throws Exception {
         mvc.perform(post("/admin/players/7/ban").param("banned", "true")
                         .sessionAttr(SessionKeys.ROLES, List.of("ADMIN"))

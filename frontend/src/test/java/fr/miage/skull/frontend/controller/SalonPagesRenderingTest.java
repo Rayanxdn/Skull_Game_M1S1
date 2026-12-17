@@ -70,6 +70,15 @@ class SalonPagesRenderingTest {
     }
 
     @Test
+    void formulaireDeCreation_resumeDesIaEtMoletteBloquee() throws Exception {
+        mvc.perform(get("/games/new").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("id=\"ai-summary\"")))
+                .andExpect(content().string(containsString("addEventListener(\"wheel\"")))
+                .andExpect(content().string(not(containsString("innerHTML"))));
+    }
+
+    @Test
     void salleDAttente_createur() throws Exception {
         when(games.getGame(5L, "tok")).thenReturn(game("OPEN", seat(3, 20, "Bob", false, 2)));
 

@@ -2,6 +2,7 @@ package fr.miage.skull.frontend.controller;
 
 import fr.miage.skull.frontend.client.ApiException;
 import fr.miage.skull.frontend.client.PlayerApiClient;
+import fr.miage.skull.frontend.web.GameViews;
 import fr.miage.skull.frontend.web.SessionKeys;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -13,7 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Interface d'administration : liste des joueurs, bannir / débannir.
@@ -45,6 +49,20 @@ public class AdminController {
         };
     }
 
+    /** Copie chaque signalement en ajoutant « date » (heure de Paris, format jj/mm/aaaa hh:mm). */
+    static List<Map<String, Object>> withDates(List<Map<String, Object>> reports) {
+        if (reports == null) {
+            return null;
+        }
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (Map<String, Object> r : reports) {
+            Map<String, Object> row = new LinkedHashMap<>(r);
+            row.put("date", GameViews.dateTime(r.get("createdAt")));
+            rows.add(row);
+        }
+        return rows;
+    }
+
     @GetMapping
     public String players(HttpSession session, Model model) {
         if (!isAdmin(session)) {
@@ -52,7 +70,7 @@ public class AdminController {
         }
         try {
             model.addAttribute("players", api.listPlayers(token(session)));
-            model.addAttribute("reports", api.listReports(token(session)));
+            model.addAttribute("reports", withDates(api.listReports(token(session))));
         } catch (ApiException e) {
             if (e.getStatus() == 401 || e.getStatus() == 403) {   // token expiré ou compte banni
                 session.invalidate();
