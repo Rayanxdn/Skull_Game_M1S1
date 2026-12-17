@@ -68,6 +68,15 @@ public class PlayerApiClient {
     }
 
 
+    /** PUT /api/v1/reports/{id}/dismiss : classer un signalement sans suite, réservé à l'administrateur. */
+    public Map<String, Object> dismissReport(Long reportId, String token) {
+        return call(() -> client.put()
+                .uri("/api/v1/reports/{id}/dismiss", reportId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve()
+                .body(MAP_TYPE));
+    }
+
     /** GET /api/v1/reports : liste des signalements, réservée à l'administrateur. */
     public List<Map<String, Object>> listReports(String token) {
         return call(() -> client.get()

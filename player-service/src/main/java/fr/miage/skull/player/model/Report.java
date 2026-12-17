@@ -3,6 +3,7 @@ package fr.miage.skull.player.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "reports")
@@ -42,14 +43,14 @@ public class Report {
         this.reportedPlayer = reportedPlayer;
         this.reason = reason;
         this.gameId = gameId;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = LocalDateTime.now(ZoneOffset.UTC);
         this.status = ReportStatus.OPEN;
     }
 
     @PrePersist
     public void prePersist() {
         if (createdAt == null) {
-            createdAt = LocalDateTime.now();
+            createdAt = LocalDateTime.now(ZoneOffset.UTC);
         }
     }
 

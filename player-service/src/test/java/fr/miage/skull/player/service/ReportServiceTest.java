@@ -117,6 +117,33 @@ class ReportServiceTest {
     }
 
     @Test
+    void reportDateIsStoredInUtc() {
+        Report report = new Report(reporter, reportedPlayer, "Comportement suspect", 10L);
+        java.time.LocalDateTime utcNow = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC);
+
+        long gap = Math.abs(java.time.Duration.between(report.getCreatedAt(), utcNow).getSeconds());
+        assertTrue(gap < 60, "la date doit être en UTC");
+    }
+
+    @Test
+    void dismissReportMarksItAsTreated() {
+        Report report = new Report(reporter, reportedPlayer, "Comportement suspect", 10L);
+        when(reportRepository.findById(5L)).thenReturn(Optional.of(report));
+
+        ReportResponseDto result = reportService.dismissReport(5L);
+
+        assertEquals(ReportStatus.TREATED, report.getStatus());
+        assertEquals(ReportStatus.TREATED, result.getStatus());
+    }
+
+    @Test
+    void dismissUnknownReportThrowsNotFound() {
+        when(reportRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RessourceNotFoundException.class, () -> reportService.dismissReport(99L));
+    }
+
+    @Test
     void openReportsAreMarkedAsTreated() {
         Report report = new Report(
                 reporter,

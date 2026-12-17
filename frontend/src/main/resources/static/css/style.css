@@ -63,6 +63,11 @@ input[type=text], input[type=email], input[type=password], input[type=number], s
   border: 1px solid var(--outline); border-radius: var(--radius); font: inherit; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass); border-color: transparent; }
 .field-error { color: var(--danger); font-size: .82rem; margin: .3rem 0 0; }
+/* Création de partie : résumé des places et des IA */
+.form-summary { margin: 1rem 0 0; padding: .6rem .8rem; border-radius: var(--radius); background: var(--brass-tint);
+  border: 1px solid transparent; font-size: .9rem; }
+.form-summary:empty { display: none; }
+.form-summary.warn { border-color: var(--warning); }
 
 /* Boutons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; margin-top: 1.2rem;
@@ -93,6 +98,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--brass); bor
 .badge-ok { background: var(--ok-tint); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
 .badge-danger { background: var(--danger-tint); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 .win { color: var(--ok); font-weight: 700; } .lose { color: var(--danger); font-weight: 700; }
+/* Historique : un joueur par ligne avec son score */
+.history-players { list-style: none; margin: 0; padding: 0; display: grid; gap: .15rem; font-size: .9rem; }
+.history-players li, .hp-head { display: grid; grid-template-columns: 6rem 9.5rem 4rem 4rem 1fr; align-items: center; gap: .35rem; }
+.hp-head span { white-space: nowrap; }
+.history-players .hp-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-players .hp-tags { display: flex; gap: .25rem; flex-wrap: wrap; }
+.history-players .badge { font-size: .62rem; padding: 0 .35rem; }
+.history-players .hp-discs { color: var(--muted); font-family: var(--font-label); font-size: .78rem; min-width: 3.5rem; }
+.history-players details { justify-self: end; }
+.history-players summary.btn { margin-top: 0; min-height: 28px; padding: .1rem .6rem; }
+.hp-legend { text-transform: none; letter-spacing: 0; color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 1.2rem 0; }
 .stat { background: var(--surface); border: 1px solid var(--outline-soft); border-radius: var(--radius-lg); padding: 1rem 1.2rem; }
 .stat .value { font-family: var(--font-title); font-size: 2rem; color: var(--brass); line-height: 1.1; }
@@ -129,6 +146,10 @@ summary { cursor: pointer; list-style: none; } summary::-webkit-details-marker {
 .hub-label { font-family: var(--font-label); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sky); }
 .hub-turn { color: var(--muted); font-size: 1.05rem; margin-top: .35rem; } .hub-turn b { color: var(--text); }
 .felt .bid { font-family: var(--font-title); font-size: clamp(1.6rem, 4vh, 2.6rem); color: var(--brass); line-height: 1; }
+/* Centre compact : libellé et enchère sur une ligne, un peu au-dessus du milieu */
+.felt { flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: .5rem; padding-bottom: 4%; }
+.felt .bid { font-size: clamp(1.1rem, 2.6vh, 1.5rem); }
+.felt .mono { flex-basis: 100%; font-size: .8rem; }
 .seat { position: absolute; transform: translate(-50%, -50%); width: clamp(104px, 15cqw, 160px); z-index: 4; background: var(--surface);
   border: 1px solid var(--outline-soft); border-radius: var(--radius); padding: .45rem .55rem; font-size: .8rem;
   box-shadow: inset 0 1px 0 rgba(242, 236, 225, .05); }
