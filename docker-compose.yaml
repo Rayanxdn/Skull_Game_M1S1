@@ -43,11 +43,15 @@ services:
     environment:
       <<: *service-env
       PLAYER_API_URL: http://player-service:8080
+      MARKET_API_URL: http://market-service:8080
+      LADDER_API_URL: http://ladder-service:8080
     depends_on:
       db:
         condition: service_healthy
       player-service:
         condition: service_started
+
+
 
   ladder-service:
     build: ./ladder-service
@@ -75,9 +79,13 @@ services:
       SERVER_PORT: 8080
       PLAYER_API_URL: http://player-service:8080
       GAME_API_URL: http://game-service:8080
+      MARKET_API_URL: http://market-service:8080
+      LADDER_API_URL: http://ladder-service:8080
     depends_on:
       - player-service
       - game-service
+      - market-service
+      - ladder-service
 
 volumes:
   db_data:

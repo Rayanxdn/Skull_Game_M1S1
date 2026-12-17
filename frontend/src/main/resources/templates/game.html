@@ -69,7 +69,10 @@
                 </div>
 
                 <th:block th:each="s : ${seats}">
-                    <div class="seat" th:attr="data-seat=${s['id']}"
+                    <div class="seat"
+                         th:attr="data-seat=${s['id']},
+                             data-flower-theme=${s['flowerTheme']},
+                             data-skull-theme=${s['skullTheme']}"
                          th:classappend="(${s['current']} ? ' current' : '') + (${s['me']} ? ' me' : '') + (${s['eliminated'] or s['forfeited']} ? ' out' : '')"
                          th:style="'left:' + ${s['left']} + '%;top:' + ${s['top']} + '%'">
                         <div class="seat-head">
@@ -103,8 +106,13 @@
                                                    th:style="'top:' + ${(1 - n) * 4} + 'px'"><svg><use href="#i-back"></use></svg></i></span>
                             <span class="revealed" th:unless="${#lists.isEmpty(s['revealed'])}">
                                 <span class="mini" th:each="d : ${s['revealed']}" th:classappend="${d == 'FLOWER'} ? 'flower' : 'skull'">
-                                    <svg th:if="${d == 'FLOWER'}"><use href="#i-flower"></use></svg>
-                                    <svg th:unless="${d == 'FLOWER'}"><use href="#i-skull"></use></svg>
+                                    <img th:if="${d == 'FLOWER'}"
+                                         th:src="@{/images/themes/{theme}/flower.svg(theme=${s['flowerTheme']})}"
+                                         alt="Fleur">
+
+                                    <img th:unless="${d == 'FLOWER'}"
+                                         th:src="@{/images/themes/{theme}/skull.svg(theme=${s['skullTheme']})}"
+                                         alt="Crâne">
                                 </span>
                             </span>
                             <span class="count" th:text="${s['stackCount']} + ' à retourner'">2</span>
@@ -195,7 +203,10 @@
                 <form th:if="${actions['placeFlower']}" th:action="@{/games/{id}/move(id=${game['id']})}" method="post">
                     <input type="hidden" name="type" value="PLACE_DISC">
                     <input type="hidden" name="discType" value="FLOWER">
-                    <button class="hand-card" type="submit" title="Poser une fleur"><span class="medal"><svg><use href="#i-flower"></use></svg></span><span class="lbl">Fleur</span></button>
+                    <button class="hand-card" type="submit" title="Poser une fleur"><span class="medal">
+    <img th:src="@{/images/themes/{theme}/flower.svg(theme=${myFlowerTheme})}"
+         alt="Fleur">
+</span><span class="lbl">Fleur</span></button>
                 </form>
                 <button th:unless="${actions['placeFlower']}" class="hand-card" type="button" disabled><span class="medal"><svg><use href="#i-flower"></use></svg></span><span class="lbl">Fleur</span></button>
             </th:block>
@@ -203,7 +214,10 @@
                 <form th:if="${actions['placeSkull']}" th:action="@{/games/{id}/move(id=${game['id']})}" method="post">
                     <input type="hidden" name="type" value="PLACE_DISC">
                     <input type="hidden" name="discType" value="SKULL">
-                    <button class="hand-card" type="submit" title="Poser le crâne"><span class="medal skull"><svg><use href="#i-skull"></use></svg></span><span class="lbl">Crâne</span></button>
+                    <button class="hand-card" type="submit" title="Poser le crâne"><span class="medal skull">
+    <img th:src="@{/images/themes/{theme}/skull.svg(theme=${mySkullTheme})}"
+         alt="Crâne">
+</span><span class="lbl">Crâne</span></button>
                 </form>
                 <button th:unless="${actions['placeSkull']}" class="hand-card" type="button" disabled><span class="medal skull"><svg><use href="#i-skull"></use></svg></span><span class="lbl">Crâne</span></button>
             </th:block>
@@ -320,10 +334,12 @@
         var ghost = function (id, kind) {
             var at = spot(id);
             if (!at) { return; }
+
             var g = document.createElement('span');
             g.className = 'ghost ' + kind;
             g.style.left = at.left;
             g.style.top = at.top;
+
             if (kind === 'back') {
                 backs[id] = backs[id] || [];
                 g.style.marginTop = (-4 * backs[id].length) + 'px';
@@ -334,11 +350,49 @@
                 faces[id] = (faces[id] || 0) + 1;
                 g.style.marginLeft = (34 * faces[id]) + 'px';
             }
-            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-            use.setAttribute('href', kind === 'face-flower' ? '#i-flower' : kind === 'face-skull' ? '#i-skull' : '#i-back');
-            svg.appendChild(use);
-            g.appendChild(svg);
+
+            // Affiche le motif personnalisé du propriétaire du disque retourné.
+            if (kind === 'face-flower' || kind === 'face-skull') {
+                var owner = seat(id);
+                var isFlower = kind === 'face-flower';
+
+                var theme = owner
+                    ? (isFlower
+                        ? owner.dataset.flowerTheme
+                        : owner.dataset.skullTheme)
+                    : 'classic';
+
+                theme = theme || 'classic';
+
+                var type = isFlower ? 'flower' : 'skull';
+                var img = document.createElement('img');
+
+                img.src = '/images/themes/' + theme + '/' + type + '.svg';
+                img.alt = isFlower ? 'Fleur' : 'Crâne';
+
+                // Utilise le motif classique si l'image est indisponible.
+                img.onerror = function () {
+                    img.onerror = null;
+                    img.src = '/images/themes/classic/' + type + '.svg';
+                };
+
+                g.appendChild(img);
+
+            } else {
+                // Tous les disques cachés conservent le même dos.
+                var svg = document.createElementNS(
+                    'http://www.w3.org/2000/svg', 'svg'
+                );
+
+                var use = document.createElementNS(
+                    'http://www.w3.org/2000/svg', 'use'
+                );
+
+                use.setAttribute('href', '#i-back');
+                svg.appendChild(use);
+                g.appendChild(svg);
+            }
+
             ghosts.appendChild(g);
         };
         var clearGhosts = function () { ghosts.textContent = ''; backs = {}; faces = {}; };

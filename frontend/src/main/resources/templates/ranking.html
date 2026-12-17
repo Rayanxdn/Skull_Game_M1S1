@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Classement')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <div class="panel-head">
+        <div>
+            <h1>Classement</h1>
+            <p class="subtitle">Top 20 des joueurs selon les parties terminées.</p>
+        </div>
+        <div class="row-actions">
+            <a class="btn btn-sm" th:classappend="${sort == 'wins'} ? '' : 'btn-ghost'"
+               th:href="@{/ranking(sort='wins', limit=${limit})}">Tri par victoires</a>
+            <a class="btn btn-sm" th:classappend="${sort == 'ratio'} ? '' : 'btn-ghost'"
+               th:href="@{/ranking(sort='ratio', limit=${limit})}">Tri par ratio</a>
+        </div>
+    </div>
+
+    <p th:if="${error}" class="alert alert-error" th:text="${error}"></p>
+
+    <section class="panel">
+        <p class="subtitle" th:if="${#lists.isEmpty(ranking)}">Aucune donnée de classement disponible pour le moment.</p>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(ranking)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Joueur</th>
+                    <th>Parties</th>
+                    <th>Victoires</th>
+                    <th>Ratio</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row, st : ${ranking}">
+                    <td th:text="${st.count}">1</td>
+                    <td>
+                        <span th:text="${row['pseudo'] != null ? row['pseudo'] : (row['displayName'] != null ? row['displayName'] : ('Joueur #' + row['playerId']))}">Alice</span>
+                        <span class="badge badge-ok" th:if="${currentPlayerId != null and row['playerId'] != null and #strings.toString(row['playerId']) == #strings.toString(currentPlayerId)}">Toi</span>
+                    </td>
+                    <td th:text="${row['gamesPlayed'] != null ? row['gamesPlayed'] : 0}">0</td>
+                    <td th:text="${row['wins'] != null ? row['wins'] : 0}">0</td>
+                    <td th:text="${row['winRatio'] != null ? row['winRatio'] : (row['ratio'] != null ? row['ratio'] : 0)}">0</td>
+                    <td>
+                        <a class="btn btn-ghost btn-sm" th:if="${row['playerId'] != null}"
+                           th:href="@{/players/{id}/history(id=${row['playerId']})}">Historique</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,810 @@
+{
+    "openapi": "3.1.0",
+    "servers": [
+        {
+            "url": "http://localhost:8082",
+            "description": "Generated server url"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Options",
+            "description": "Options facultatives activ\u00e9es"
+        },
+        {
+            "name": "Game Service",
+            "description": "Gestion des parties"
+        }
+    ],
+    "paths": {
+        "/api/v1/games": {
+            "get": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Lister les parties",
+                "operationId": "listGames",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "OPEN",
+                            "enum": [
+                                "OPEN",
+                                "IN_PROGRESS",
+                                "FINISHED"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Liste des parties r\u00e9cup\u00e9r\u00e9e avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/GameViewResponse"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Cr\u00e9er une partie",
+                "operationId": "createGame",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateGameRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Partie cr\u00e9\u00e9e avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Param\u00e8tres de partie invalides",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/{id}/start": {
+            "post": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "D\u00e9marrer une partie",
+                "operationId": "startGame",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Partie d\u00e9marr\u00e9e avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Seul le cr\u00e9ateur de la partie peut la d\u00e9marrer",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Partie non trouv\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Nombre de joueurs insuffisant ou partie d\u00e9j\u00e0 d\u00e9marr\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/{id}/moves": {
+            "post": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Jouer un coup",
+                "operationId": "playMove",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MoveRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Coup appliqu\u00e9 avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Coup ill\u00e9gal ou hors tour",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Le joueur ne participe pas \u00e0 cette partie",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Partie non trouv\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/{id}/leave": {
+            "post": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Quitter une partie",
+                "operationId": "leaveGame",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "D\u00e9part pris en compte (si\u00e8ge confi\u00e9 \u00e0 une IA si partie en cours)",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "204": {
+                        "description": "Partie ouverte supprim\u00e9e faute de joueurs humains restants",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Partie non trouv\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/{id}/join": {
+            "post": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Rejoindre une partie",
+                "operationId": "joinGame",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/JoinGameRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Joueur inscrit dans la partie avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Partie non trouv\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Partie compl\u00e8te ou d\u00e9j\u00e0 d\u00e9marr\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/ping": {
+            "get": {
+                "tags": [
+                    "ping-controller"
+                ],
+                "operationId": "ping",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/whoami": {
+            "get": {
+                "tags": [
+                    "who-am-i-controller"
+                ],
+                "summary": "Identit\u00e9 du joueur connect\u00e9, lue dans le jeton",
+                "operationId": "whoami",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/{id}": {
+            "get": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Afficher une partie",
+                "operationId": "getGame",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "\u00c9tat de la partie r\u00e9cup\u00e9r\u00e9 avec succ\u00e8s",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Partie non trouv\u00e9e",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GameViewResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/games/themes": {
+            "get": {
+                "tags": [
+                    "Game Service"
+                ],
+                "summary": "Lister les motifs de disques disponibles",
+                "operationId": "listThemes",
+                "responses": {
+                    "200": {
+                        "description": "Motifs utilisables \u00e0 la cr\u00e9ation ou pour rejoindre",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/features": {
+            "get": {
+                "tags": [
+                    "Options"
+                ],
+                "summary": "Lister les options facultatives et leur \u00e9tat",
+                "operationId": "features",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreateGameRequest": {
+                "type": "object",
+                "properties": {
+                    "maxPlayers": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 6,
+                        "minimum": 3
+                    },
+                    "aiCount": {
+                        "type": "integer",
+                        "format": "int32",
+                        "maximum": 5,
+                        "minimum": 0
+                    },
+                    "flowerTheme": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 0
+                    },
+                    "skullTheme": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 0
+                    }
+                }
+            },
+            "GameEventView": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "participantId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "actorName": {
+                        "type": "string"
+                    },
+                    "targetParticipantId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "targetName": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "GameViewResponse": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "OPEN",
+                            "IN_PROGRESS",
+                            "FINISHED"
+                        ]
+                    },
+                    "phase": {
+                        "type": "string",
+                        "enum": [
+                            "INITIAL_PLACEMENT",
+                            "TURN_ACTION",
+                            "BIDDING",
+                            "CHALLENGE",
+                            "FINISHED"
+                        ]
+                    },
+                    "maxPlayers": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "aiCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "creatorId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "winnerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "currentTurnPlayerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "currentBid": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "highestBidderId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "players": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlayerViewDto"
+                        }
+                    },
+                    "roundNumber": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "revealedFlowersCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "discsOnTable": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "winnerParticipantId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "recentEvents": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/GameEventView"
+                        }
+                    }
+                }
+            },
+            "PlayerViewDto": {
+                "type": "object",
+                "properties": {
+                    "participantId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "playerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "displayName": {
+                        "type": "string"
+                    },
+                    "ai": {
+                        "type": "boolean"
+                    },
+                    "forfeited": {
+                        "type": "boolean"
+                    },
+                    "seatOrder": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "flowerTheme": {
+                        "type": "string"
+                    },
+                    "skullTheme": {
+                        "type": "string"
+                    },
+                    "points": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "eliminated": {
+                        "type": "boolean"
+                    },
+                    "passed": {
+                        "type": "boolean"
+                    },
+                    "handCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "stackCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "myHand": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "FLOWER",
+                                "SKULL"
+                            ]
+                        }
+                    },
+                    "myStack": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "FLOWER",
+                                "SKULL"
+                            ]
+                        }
+                    },
+                    "revealed": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "FLOWER",
+                                "SKULL"
+                            ]
+                        }
+                    },
+                    "lostDiscsCount": {
+                        "type": "integer",
+                        "format": "int32"
+                    }
+                }
+            },
+            "MoveRequest": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "PLACE_DISC",
+                            "BID",
+                            "PASS",
+                            "REVEAL"
+                        ]
+                    },
+                    "discType": {
+                        "type": "string",
+                        "enum": [
+                            "FLOWER",
+                            "SKULL"
+                        ]
+                    },
+                    "bidAmount": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "targetPlayerId": {
+                        "type": "integer",
+                        "format": "int64"
+                    }
+                },
+                "required": [
+                    "type"
+                ]
+            },
+            "JoinGameRequest": {
+                "type": "object",
+                "properties": {
+                    "flowerTheme": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 0
+                    },
+                    "skullTheme": {
+                        "type": "string",
+                        "maxLength": 30,
+                        "minLength": 0
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    }
+}

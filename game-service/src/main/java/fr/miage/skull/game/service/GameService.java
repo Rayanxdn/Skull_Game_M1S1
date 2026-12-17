@@ -5,6 +5,7 @@ import fr.miage.skull.game.ai.AiStrategy;
 import fr.miage.skull.game.ai.AiView;
 import fr.miage.skull.game.ai.Disc;
 import fr.miage.skull.game.ai.StandardAiStrategy;
+import fr.miage.skull.game.client.LadderClient;
 import fr.miage.skull.game.dto.CreateGameRequest;
 import fr.miage.skull.game.dto.GameViewResponse;
 import fr.miage.skull.game.dto.JoinGameRequest;
@@ -52,9 +53,12 @@ public class GameService {
     private final GameRepository gameRepository;
     private final GameEngine gameEngine;
     private final GameMapper gameMapper;
+    private final MarketClient marketClient;
 
     private final AiStrategy aiStrategy = new StandardAiStrategy();
     private final Random random = new SecureRandom();
+
+    private final LadderClient ladderClient;
 
     /**
      * Crée une nouvelle partie en attente ({@link GameStatus#OPEN}), y inscrit automatiquement
@@ -431,6 +435,9 @@ public class GameService {
 
         if (state.phase() == GamePhase.FINISHED) {
             game.setStatus(GameStatus.FINISHED);
+            if (game.getFinishedAt() == null) {
+                game.setFinishedAt(java.time.Instant.now());
+            }
 
             if (state.winnerId() != null) {
                 game.getParticipants().stream()
@@ -441,6 +448,10 @@ public class GameService {
                                 game.setWinnerId(winner.getPlayerId());
                             }
                         });
+            }
+            if (!game.isResultSent()) {
+                boolean sent = ladderClient.sendResult(game, state);
+                game.setResultSent(sent);
             }
         }
     }
@@ -477,8 +488,9 @@ public class GameService {
         p.setDisplayName(displayName);
         p.setAi(false);
         p.setForfeited(false);
-        p.setFlowerTheme(resolveTheme(flowerTheme));
-        p.setSkullTheme(resolveTheme(skullTheme));
+        List<String> availableThemes = getAvailableThemes();
+        p.setFlowerTheme(resolveTheme(flowerTheme, availableThemes));
+        p.setSkullTheme(resolveTheme(skullTheme, availableThemes));
         return p;
     }
 
@@ -531,14 +543,17 @@ public class GameService {
     }
 
     /** Motif vide : tiré au hasard. Motif hors de la liste fermée : refusé (400). */
-    private String resolveTheme(String theme) {
-        if (isBlank(theme)) {
-            return Themes.random(random);
-        }
+    private String resolveTheme(
+            String theme,
+            List<String> availableThemes) {
+
+        if (isBlank(theme)) {return availableThemes.get(random.nextInt(availableThemes.size()));}
+
         String normalized = theme.trim().toUpperCase(Locale.ROOT);
-        if (!Themes.isKnown(normalized)) {
-            throw new IllegalArgumentException("Motif inconnu. Motifs disponibles : " + String.join(", ", Themes.BASE) + ".");
-        }
+
+        if (!availableThemes.contains(normalized)) {
+            throw new IllegalArgumentException("Motif non disponible. Motifs disponibles : "+ String.join(", ", availableThemes)+ ".");}
+
         return normalized;
     }
 
@@ -550,5 +565,29 @@ public class GameService {
      */
     private boolean isBlank(String s) {
         return s == null || s.isBlank();
+    }
+
+    /**
+     * Retente périodiquement l'envoi vers le {@code ladder-service} pour les parties
+     * terminées dont le résultat n'a pas encore été transmis avec succès ({@code resultSent = false}).
+     * <p>
+     * L'idempotence côté {@code ladder-service} sur l'identifiant de partie garantit
+     * qu'aucun doublon n'est créé en cas de réessai.
+     */
+    @org.springframework.scheduling.annotation.Scheduled(initialDelay = 15_000, fixedDelay = 30_000)
+    public void retryUnsentResults() {
+        List<Game> pendingGames = gameRepository.findByStatusAndResultSentFalse(GameStatus.FINISHED);
+        for (Game game : pendingGames) {
+            GameState state = gameMapper.deserializeState(game.getStateJson());
+            boolean sent = ladderClient.sendResult(game, state);
+            if (sent) {
+                game.setResultSent(true);
+                gameRepository.save(game);
+            }
+        }
+    }
+
+    public List<String> getAvailableThemes() {
+        return marketClient.getAvailableThemes();
     }
 }

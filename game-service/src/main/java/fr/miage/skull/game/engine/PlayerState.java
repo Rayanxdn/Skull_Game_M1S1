@@ -1,11 +1,14 @@
 package fr.miage.skull.game.engine;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import java.util.List;
 
 /**
  * stack : disques encore face cachée (le dernier élément est le dessus de la pile).
  * revealed : disques de ce joueur retournés pendant le défi en cours, visibles de tous.
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public record PlayerState(
         String playerId,
         String displayName,
