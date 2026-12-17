@@ -30,10 +30,14 @@
     <div class="nav-right">
         <th:block th:if="${loggedIn}">
             <span class="chip">
-                <span class="avatar" th:text="${#strings.isEmpty(currentPseudo)} ? '?' : ${#strings.toUpperCase(#strings.substring(currentPseudo, 0, 1))}">A</span>
+                <span class="avatar" th:if="${currentAvatar == null}" th:text="${#strings.isEmpty(currentPseudo)} ? '?' : ${#strings.toUpperCase(#strings.substring(currentPseudo, 0, 1))}">A</span>
+                <span class="avatar" th:if="${currentAvatar != null}" th:classappend="'tone-' + ${currentAvatar['tone']}">
+                    <svg th:replace="~{fragments/avatar :: emblem(${currentAvatar['emblem']})}"></svg>
+                </span>
                 <span th:text="${currentPseudo}">pseudo</span>
             </span>
             <span class="badge badge-admin" th:if="${isAdmin}">ADMIN</span>
+            <a class="btn btn-ghost btn-sm" th:if="${monCompte}" th:href="@{/account}">Mon compte</a>
             <form th:action="@{/logout}" method="post">
                 <button class="btn btn-ghost btn-sm" type="submit">Se déconnecter</button>
             </form>

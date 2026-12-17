@@ -81,6 +81,7 @@ services:
       GAME_API_URL: http://game-service:8080
       MARKET_API_URL: http://market-service:8080
       LADDER_API_URL: http://ladder-service:8080
+      SKULL_OPTIONS_MON_COMPTE_ENABLED: ${SKULL_OPTIONS_MON_COMPTE_ENABLED:-false}
     depends_on:
       - player-service
       - game-service

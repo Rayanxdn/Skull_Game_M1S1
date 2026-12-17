@@ -7,5 +7,6 @@ public record LoginResponse(
         String tokenType,
         Long id,
         String pseudo,
-        List<String> roles
+        List<String> roles,
+        String avatar
 ) {}
