@@ -1,6 +1,6 @@
 package fr.miage.skull.game.service;
 
-import fr.miage.skull.game.security.JwtService;
+import fr.miage.skull.game.security.ServiceTokenFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,14 +22,14 @@ public class MarketClient {
             LoggerFactory.getLogger(MarketClient.class);
 
     private final RestClient restClient;
-    private final JwtService jwtService;
+    private final ServiceTokenFactory serviceTokenFactory;
 
     public MarketClient(
             @Value("${market.api-url:http://localhost:8084}")
             String marketApiUrl,
-            JwtService jwtService
+            ServiceTokenFactory serviceTokenFactory
     ) {
-        this.jwtService = jwtService;
+        this.serviceTokenFactory = serviceTokenFactory;
 
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(2))
@@ -55,7 +55,7 @@ public class MarketClient {
             String[] marketThemes = restClient.get()
                     .uri("/api/v1/market/themes/available")
                     .headers(headers -> headers.setBearerAuth(
-                            jwtService.generateServiceToken()
+                            serviceTokenFactory.create()
                     ))
                     .retrieve()
                     .body(String[].class);
