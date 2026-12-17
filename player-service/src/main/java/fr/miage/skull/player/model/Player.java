@@ -27,6 +27,10 @@ public class Player {
     @Column(nullable = false)
     private boolean banned = false;
 
+    /** Emblème et couleur pris dans une liste fermée (ex. owl-brass) ; null tant que rien n'est choisi. */
+    @Column(length = 30)
+    private String avatar;
+
     @ElementCollection(fetch = FetchType.EAGER)
     private List<String> role; // USER ou ADMIN par exemple
 
@@ -77,6 +81,14 @@ public class Player {
 
     public void setRole(List<String> role) {
         this.role = role;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public boolean isBanned() {

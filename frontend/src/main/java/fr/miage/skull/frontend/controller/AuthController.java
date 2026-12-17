@@ -65,6 +65,7 @@ public class AuthController {
             session.setAttribute(SessionKeys.PLAYER_ID, ((Number) res.get("id")).longValue());
             session.setAttribute(SessionKeys.PSEUDO, String.valueOf(res.get("pseudo")));
             session.setAttribute(SessionKeys.ROLES, toStringList(res.get("roles")));
+            session.setAttribute(SessionKeys.AVATAR, res.get("avatar"));
             return "redirect:/dashboard";
         } catch (ApiException e) {
             model.addAttribute("error", loginMessage(e.getStatus()));

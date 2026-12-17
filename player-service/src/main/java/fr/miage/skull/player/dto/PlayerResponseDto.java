@@ -8,6 +8,7 @@ public class PlayerResponseDto {
     private String pseudo;
     private String email;
     private boolean banned;
+    private String avatar;
 
     public Long getId() {
         return id;
@@ -31,6 +32,14 @@ public class PlayerResponseDto {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public boolean isBanned() {

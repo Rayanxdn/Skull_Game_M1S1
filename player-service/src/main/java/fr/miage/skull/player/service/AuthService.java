@@ -35,6 +35,7 @@ public class AuthService {
                 .orElseThrow(() -> new BadCredentialsException("Identifiants invalides"));
 
         String token = jwtService.generateToken(player);
-        return new LoginResponse(token, "Bearer", player.getId(), player.getPseudo(), player.getRole());
+        return new LoginResponse(token, "Bearer", player.getId(), player.getPseudo(), player.getRole(),
+                player.getAvatar());
     }
 }

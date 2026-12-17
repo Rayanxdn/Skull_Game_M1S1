@@ -15,6 +15,7 @@ public class PlayerMapper {
         dto.setPseudo(player.getPseudo());
         dto.setEmail(player.getEmail());
         dto.setBanned(player.isBanned());
+        dto.setAvatar(player.getAvatar());
         return dto;
     }
 

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mon compte')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container">
+    <h1>Mon compte</h1>
+    <p class="subtitle">Ton espace privé : ton pseudo et ton avatar.</p>
+    <p th:if="${success}" class="alert alert-success" th:text="${success}"></p>
+    <p th:if="${error}" class="alert alert-error" th:text="${error}"></p>
+
+    <section class="panel">
+        <h2>Pseudo</h2>
+        <p class="subtitle" th:if="${email}">Compte : <span th:text="${email}">alice@exemple.fr</span></p>
+        <form th:action="@{/account/pseudo}" method="post" class="account-form">
+            <label for="pseudo">Pseudo affiché</label>
+            <input id="pseudo" name="pseudo" type="text" th:value="${currentPseudo}" required minlength="2" maxlength="24"
+                   autocomplete="nickname" aria-describedby="pseudo-help">
+            <p id="pseudo-help" class="subtitle account-help">2 à 24 caractères : lettres, chiffres, espaces, . _ ' -</p>
+            <button class="btn" type="submit">Enregistrer le pseudo</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Avatar</h2>
+        <form th:action="@{/account/avatar}" method="post">
+            <fieldset class="choices">
+                <legend>Emblème</legend>
+                <label class="choice" th:each="e : ${emblems}">
+                    <input type="radio" name="emblem" th:value="${e.key}" th:checked="${e.key == chosen['emblem']}">
+                    <span class="choice-box">
+                        <span class="avatar avatar-lg" th:classappend="'tone-' + ${chosen['tone']}">
+                            <svg th:replace="~{fragments/avatar :: emblem(${e.key})}"></svg>
+                        </span>
+                        <span th:text="${e.value}">Chouette</span>
+                    </span>
+                </label>
+            </fieldset>
+            <fieldset class="choices">
+                <legend>Couleur</legend>
+                <label class="choice" th:each="t : ${tones}">
+                    <input type="radio" name="tone" th:value="${t.key}" th:checked="${t.key == chosen['tone']}">
+                    <span class="choice-box">
+                        <span class="tone-dot" th:classappend="'tone-' + ${t.key}"></span>
+                        <span th:text="${t.value}">Laiton</span>
+                    </span>
+                </label>
+            </fieldset>
+            <button class="btn" type="submit">Enregistrer l'avatar</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
