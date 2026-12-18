@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * il se contente d'appeler les opérations normales de création, d'inscription et de démarrage d'une partie.
  */
 @Service
-@ConditionalOnProperty(name = "skull.options.tournament.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "skull.options.tournament.enabled", havingValue = "true", matchIfMissing = true)
 @RequiredArgsConstructor
 @Transactional
 public class TournamentService {

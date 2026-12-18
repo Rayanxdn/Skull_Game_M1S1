@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tournois')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container tournament-page">
+
+    <h1>Tournois</h1>
+    <p class="subtitle">
+        Affronte les autres joueurs jusqu'à la finale.
+    </p>
+
+    <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+    <p class="alert" th:if="${success}" th:text="${success}"></p>
+
+    <div class="tournament-stats">
+        <div class="panel tournament-stat">
+            <strong>2 – 24</strong>
+            <span>Participants</span>
+        </div>
+        <div class="panel tournament-stat">
+            <strong>6</strong>
+            <span>Maximum par table</span>
+        </div>
+        <div class="panel tournament-stat">
+            <strong>1</strong>
+            <span>Vainqueur humain possible</span>
+        </div>
+    </div>
+
+    <section class="panel tournament-create">
+        <h2>Créer un tournoi</h2>
+
+        <p class="subtitle">
+            Tu seras automatiquement inscrit au tournoi que tu crées.
+        </p>
+
+        <form th:action="@{/tournaments}" method="post">
+            <label for="name">Nom du tournoi</label>
+
+            <div class="tournament-create-form">
+                <input id="name" name="name" type="text"
+                       maxlength="60" required
+                       placeholder="Ex. Le tournoi des bluffeurs">
+
+                <button class="btn" type="submit">
+                    Créer le tournoi
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section>
+        <h2>Tournois disponibles</h2>
+
+        <div class="panel" th:if="${#lists.isEmpty(tournaments)}">
+            <p>Aucun tournoi pour le moment.</p>
+            <p class="subtitle">
+                Crée le premier et invite les autres joueurs.
+            </p>
+        </div>
+
+        <div class="tournament-list">
+
+            <article class="panel tournament-card"
+                     th:each="t : ${tournaments}">
+
+                <div class="tournament-card-heading">
+                    <h3 th:text="${t.name}">Nom du tournoi</h3>
+
+                    <span class="tournament-status"
+                          th:classappend="${t.status}"
+                          th:switch="${t.status}">
+
+                        <span th:case="'REGISTRATION'">
+                            Inscriptions ouvertes
+                        </span>
+                        <span th:case="'IN_PROGRESS'">
+                            En cours
+                        </span>
+                        <span th:case="'FINISHED'">
+                            Terminé
+                        </span>
+                    </span>
+                </div>
+
+                <p class="subtitle"
+                   th:text="|${#lists.size(t.entries)} / 24 participants|">
+                </p>
+
+                <progress class="tournament-progress"
+                          th:value="${#lists.size(t.entries)}"
+                          max="24">
+                </progress>
+
+                <p th:if="${t.status == 'IN_PROGRESS'}"
+                   th:text="|Manche ${t.currentRound}|">
+                </p>
+
+                <p th:if="${t.status == 'FINISHED'}"
+                   th:text="${t.winnerName != null
+                       ? 'Vainqueur : ' + t.winnerName
+                       : 'Aucun vainqueur humain'}">
+                </p>
+
+                <div class="row-actions">
+                    <a class="btn btn-ghost"
+                       th:href="@{/tournaments/{id}(id=${t.id})}">
+                        Voir le tournoi
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

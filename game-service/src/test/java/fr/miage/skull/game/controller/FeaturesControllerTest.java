@@ -42,11 +42,11 @@ class FeaturesControllerTest {
         @Value("${jwt.secret}") String secret;
 
         @Test
-        void optionsEteintesParDefaut() throws Exception {
+        void optionsParDefaut() throws Exception {
             mockMvc.perform(get("/api/v1/features").header("Authorization", "Bearer " + token(secret)))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.shadowAi").value(false))
-                    .andExpect(jsonPath("$.tournament").value(false));
+                    .andExpect(jsonPath("$.tournament").value(true));
         }
 
         @Test

@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * Option « Mon compte » : le joueur change son pseudo et son avatar.
- * Option éteinte (par défaut) : cette classe n'est pas créée, donc /account répond 404.
+ * Option explicitement désactivée : cette classe n'est pas créée, donc /account répond 404.
  * L'id du compte vient toujours de la session ; le player-service vérifie le propriétaire et les valeurs.
  */
 @Controller
