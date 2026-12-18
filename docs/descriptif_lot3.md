@@ -3,7 +3,7 @@
 Projet Skull – M1 MIAGE, groupe « Projet info M1S1 ».
 Qualification et rédaction : Zakraf Rania (tests et documentation). Descriptif fonctionnel et anomalies : Rayane.
 Livraison prévue le 11 décembre 2026, remise le **18 décembre 2026** avec l'accord de l'enseignant.
-Version testée : branche `main`, tag `lot3` (commit 1de7369). Tests rejoués par Rania le 17/12/2026.
+Versions testées : scénarios fonctionnels sur l'étiquette `lot3` (commit 1de7369), le 17/12/2026 ; tests automatiques sur l'étiquette `lot3` puis sur la version finale de `main` (commit 40d5d21), le 18/12/2026.
 
 ## 1. Périmètre du lot
 
@@ -45,20 +45,20 @@ Les options sont derrière des interrupteurs skull.options.<nom>.enabled, désac
 
 ## 4. Qualification structurelle (tests automatiques)
 
-Commande, sans variable du .env exportée : `env -u DB_USER -u DB_PASSWORD -u JWT_SECRET -u ADMIN_EMAIL -u ADMIN_PASSWORD ./mvnw clean test`, lancée par Rania sur `main` (tag lot3) le 17/12/2026.
+Commande, sans variable du .env exportée : `env -u DB_USER -u DB_PASSWORD -u JWT_SECRET -u ADMIN_EMAIL -u ADMIN_PASSWORD ./mvnw clean test`, lancée par Rania sur l'étiquette `lot3` (17/12/2026) puis sur la `main` finale, commit 40d5d21 (18/12/2026).
 
-| Service | Tests | Échecs | Résultat |
-|---|---|---|---|
-| player-service | 35 | 0 | BUILD SUCCESS |
-| game-service | 135 | 0 | BUILD SUCCESS |
-| ladder-service | 1 | 0 | BUILD SUCCESS |
-| market-service | 24 | 0 | BUILD SUCCESS |
-| frontend | 99 | 0 | BUILD SUCCESS |
-| **Total** | **294** | **0** | |
+| Service | Étiquette lot3 | main finale | Échecs | Résultat |
+|---|---|---|---|---|
+| player-service | 35 | 43 | 0 | BUILD SUCCESS |
+| game-service | 135 | 157 (1 ignoré) | 0 | BUILD SUCCESS |
+| ladder-service | 1 | 1 | 0 | BUILD SUCCESS |
+| market-service | 24 | 24 | 0 | BUILD SUCCESS |
+| frontend | 99 | 130 | 0 | BUILD SUCCESS |
+| **Total** | **294** | **355** | **0** | |
 
-Capture : `docs/preuves_lot3/TA01_tests_auto_5_services_main_lot3.png`. Limite : le ladder-service n'a qu'un test automatique ; sa qualification repose surtout sur les scénarios fonctionnels.
+Captures : `docs/preuves_lot3/TA01_tests_auto_5_services_main_lot3.png` (étiquette lot3) et `docs/preuves_lot3/TA02_tests_auto_5_services_main_finale.png` (main finale). Limite : le ladder-service n'a qu'un test automatique ; sa qualification repose surtout sur les scénarios fonctionnels.
 
-## 5. Qualification fonctionnelle (scénarios joués sous Docker le 17/12/2026 par Rania)
+## 5. Qualification fonctionnelle (scénarios joués sous Docker le 17/12/2026 par Rania, sur l'étiquette lot3)
 
 Boîte noire : API avec curl (jeton de service fabriqué sans jamais afficher le secret) et navigateur pour le front. Détail, remarques et résultats : `docs/PlansDeTests/lot3/Plan_de_tests_Lot3_Complet.xlsx`. Captures dans `docs/preuves_lot3/`.
 
@@ -102,7 +102,8 @@ Bilan : 21 scénarios OK, 1 non rejoué (L3-X5).
 
 - **Ladder arrêté (L3-X5)** : non rejoué à la main. Le comportement (échec sans blocage, renvoi) est couvert par les tests automatiques du game-service.
 - **Bouton « Signaler » de l'historique** : le signalement a été testé par l'API ; le clic depuis l'écran n'a pas été rejoué (il demande une partie avec un autre joueur humain).
-- **Options (/features, shadowAi, tournament)** : non rejouées dans cette passe.
+- **Options (/features, shadowAi, tournament, Mon compte, accueil, tutoriel)** : fusionnées après les scénarios ; couvertes par de nouveaux tests automatiques mais non rejouées à la main.
+- **Version finale** : les 22 scénarios n'ont pas été rejoués sur la `main` finale (40d5d21), seulement les tests automatiques.
 - **Ladder-service** : un seul test automatique.
 - **Historique** : la défaite est affichée mais pas le motif « abandon ».
 - **Classement** : le ratio s'affiche avec beaucoup de décimales (cosmétique).

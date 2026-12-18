@@ -12,27 +12,30 @@ Ce rapport rend compte des tests du lot 3 (classement et historique, boutique de
 | Campagne | Périmètre | Résultat | Preuves |
 |---|---|---|---|
 | Fonctionnelle (boîte noire) | 22 scénarios, API et navigateur | 21 OK, 0 KO, 1 non rejoué | `docs/preuves_lot3/` et plan Excel |
-| Structurelle (automatique) | 5 services | 294 tests, 0 échec | `TA01` |
+| Structurelle (automatique) | 5 services, rejoués sur la version finale de `main` | **355 tests, 0 échec** (294 sur l'étiquette `lot3`) | `TA01` et `TA02` |
 
-**Aucune anomalie bloquante sur la version finale** (`main`, tag `lot3`). Les anomalies rencontrées pendant l'intégration sont toutes corrigées ou notées comme limites (section 5).
+**Aucune anomalie bloquante** sur les versions testées. Les anomalies rencontrées pendant l'intégration sont toutes corrigées ou notées comme limites (section 5).
 
 ## 3. Environnement et méthode
 
-- Version testée : branche `main`, tag `lot3`, commit 1de7369, reconstruite avec `docker compose up --build -d` : PostgreSQL, `player-service` (8081), `game-service` (8082), `ladder-service` (8083), `market-service` (8084) et front-end (8080).
+- Scénarios fonctionnels : version de l'étiquette `lot3` (commit 1de7369), reconstruite avec `docker compose up --build -d` : PostgreSQL, `player-service` (8081), `game-service` (8082), `ladder-service` (8083), `market-service` (8084) et front-end (8080).
 - Testeuse : Rania Zakraf, le 17/12/2026. Comptes de test créés pour l'occasion (Lot3Final, lot3second, plus TestA, TestB, Lot3a, Lot3b déjà présents). Les mots de passe et les jetons n'apparaissent ni dans le dépôt ni dans les captures.
+- Tests automatiques : rejoués deux fois, sur l'étiquette `lot3` (1de7369, le 17/12) puis sur la version finale de `main` (40d5d21, fusion de la PR n° 71, le 18/12), qui ajoute les options (tournoi, IA « Joueur de l'ombre », « Mon compte », accueil, tutoriel) et des finitions.
 
 **Qualification fonctionnelle.** Chaque scénario est une ligne du plan `docs/PlansDeTests/lot3/Plan_de_tests_Lot3_Complet.xlsx` : action, résultat attendu, code attendu, résultat obtenu, code obtenu, statut, testeur, date, remarques. Les 14 premiers scénarios (L3-01 à L3-14) sont ceux du descriptif ; six scénarios ont été ajoutés (L3-X1 à L3-X6) : bonne réponse, mauvaise réponse, défi expiré, market arrêté, ladder arrêté, signalement. L'API est testée avec `curl` ; pour l'écriture des résultats, un jeton de service est fabriqué par un petit script à partir du secret du `.env`, sans jamais afficher ni le secret ni le jeton. Le front est testé dans le navigateur. Une capture par scénario est rangée dans `docs/preuves_lot3/`.
 
 **Qualification structurelle.** `./mvnw clean test` dans chaque service, sans les variables du `.env` exportées : `env -u DB_USER -u DB_PASSWORD -u JWT_SECRET -u ADMIN_EMAIL -u ADMIN_PASSWORD ./mvnw clean test`.
 
-| Service | Tests | Échecs | Preuve |
+| Service | Étiquette `lot3` (1de7369) | `main` finale (40d5d21) | Échecs |
 |---|---|---|---|
-| `player-service` | 35 | 0 | `TA01` |
-| `game-service` | 135 | 0 | `TA01` |
-| `ladder-service` | 1 | 0 | `TA01` |
-| `market-service` | 24 | 0 | `TA01` |
-| `frontend` | 99 | 0 | `TA01` |
-| **Total** | **294** | **0** | |
+| `player-service` | 35 | 43 | 0 |
+| `game-service` | 135 | 157 (1 ignoré) | 0 |
+| `ladder-service` | 1 | 1 | 0 |
+| `market-service` | 24 | 24 | 0 |
+| `frontend` | 99 | 130 | 0 |
+| **Total** | **294** | **355** | **0** |
+
+Preuves : `TA01` (étiquette `lot3`) et `TA02` (`main` finale).
 
 ## 4. Ce que les tests couvrent
 
@@ -76,12 +79,13 @@ Ce rapport rend compte des tests du lot 3 (classement et historique, boutique de
 
 - **Ladder arrêté (L3-X5)** : non rejoué à la main. Le comportement (échec d'envoi sans blocage de la partie, renvoi ensuite) est couvert par les tests automatiques du `game-service`.
 - **Bouton « Signaler » de l'historique** : testé par l'API, pas depuis l'écran (il faut une partie avec un autre joueur humain).
-- **Options (`/features`, `shadowAi`, `tournament`)** : non rejouées dans cette passe.
+- **Options (`/features`, `shadowAi`, `tournament`, « Mon compte », accueil, tutoriel)** : fusionnées après mes scénarios fonctionnels ; elles sont couvertes par de nouveaux tests automatiques (355 au total) mais n'ont pas été rejouées à la main.
 - **`ladder-service`** : un seul test automatique ; sa qualification repose surtout sur les scénarios fonctionnels.
 - **Mot de passe administrateur par défaut** : corrigé d'après le descriptif de Rayane, non revérifié dans le code par la testeuse.
+- **Version testée à la main** : les 22 scénarios ont été joués sur l'étiquette `lot3` ; ils n'ont pas été rejoués sur la `main` finale (40d5d21).
 - **Performance** : non mesurée au Lot 3.
 - **Jeton de joueur banni** : limite déjà documentée au Lot 2 (le jeton reste valide jusqu'à son expiration, 1 heure).
 
 ## 7. Conclusion
 
-Sur la version finale du lot 3 (tag `lot3`), les 294 tests automatiques passent et 21 scénarios fonctionnels sur 22 sont validés avec captures ; le scénario restant est signalé comme non rejoué. Les anomalies d'intégration ont été corrigées avant la remise, et les observations restantes sont mineures.
+Sur la version finale de `main`, les 355 tests automatiques passent (294 sur l'étiquette `lot3`), et 21 scénarios fonctionnels sur 22 sont validés avec captures sur l'étiquette `lot3` ; le scénario restant est signalé comme non rejoué. Les anomalies d'intégration ont été corrigées avant la remise, et les observations restantes sont mineures.
