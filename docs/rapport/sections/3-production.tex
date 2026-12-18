@@ -1,0 +1,173 @@
+\subsection{Architecture}
+L'application est composée de cinq services Spring Boot et d'une base PostgreSQL,
+lancés ensemble par Docker Compose (\texttt{docker compose up -{}-build -d}) :
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  svc/.style={draw, rounded corners, minimum width=23mm, minimum height=9mm, align=center, fill=cbBlue!25, font=\small},
+  db/.style={draw, rounded corners, minimum width=60mm, minimum height=8mm, fill=cbOrange!30, font=\small},
+  >={Stealth[length=2mm]}]
+\node[svc, fill=cbGreen!25] (front) at (4.8,4.2) {frontend\\ :8080};
+\node[svc] (player) at (0,2) {player-service\\ :8081};
+\node[svc] (game) at (3.15,2) {game-service\\ :8082};
+\node[svc] (ladder) at (6.3,2) {ladder-service\\ :8083};
+\node[svc] (market) at (9.4,2) {market-service\\ :8084};
+\node[db] (pg) at (4.8,0) {PostgreSQL :5432 (base « skull »)};
+\draw[->] (front) -- (player);
+\draw[->] (front) -- (game);
+\draw[->] (front) -- (ladder);
+\draw[->] (front) -- (market);
+\draw[->, dashed] (game) -- (ladder);
+\draw[->, dashed] (game) to[bend left=45] (market);
+\draw[->] (player) -- (pg);
+\draw[->] (game) -- (pg);
+\draw[->] (ladder) -- (pg);
+\draw[->] (market) -- (pg);
+\end{tikzpicture}
+\caption{Architecture générale (traits pleins : appels du front ; pointillés : appels du game-service vers le ladder, pour envoyer le résultat, et vers le market, pour lire les thèmes)}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Service & Port & Rôle \\
+\midrule
+player-service & 8081 & comptes, connexion, bannissement \\
+game-service & 8082 & salon, parties, moteur de jeu, IA \\
+ladder-service & 8083 & résultats, classement, historique \\
+market-service & 8084 & boutique d'apparences, défi de calcul \\
+frontend & 8080 & interface web (Thymeleaf) \\
+PostgreSQL & 5432 & base « skull » \\
+\bottomrule
+\end{tabular}
+\caption{Services de l'application}
+\end{table}
+
+\subsection{Choix de conception}
+\begin{itemize}
+\item \textbf{Un service par domaine.} Le sujet recommande quatre services (joueurs, parties,
+classement, boutique). Nous l'avons suivi : chaque service a son code, ses tests et son
+Dockerfile, ce qui permet à chacun de travailler sans bloquer les autres.
+\item \textbf{Un front léger.} Le front (Thymeleaf) ne contient pas de logique de jeu : il
+appelle les API REST. Le sujet précise que le web service est l'essentiel du projet.
+\item \textbf{Une seule base PostgreSQL.} Une seule instance suffit à cette échelle et
+simplifie le déploiement ; elle garde les données entre deux utilisations grâce à un
+volume Docker.
+\item \textbf{Un secret JWT partagé.} Tous les services valident les mêmes jetons avec
+une variable d'environnement commune, jamais versionnée.
+\item \textbf{Un jeton de service court.} Pour les appels entre services, un jeton de rôle
+\texttt{SERVICE} valable 60~secondes évite qu'un joueur puisse écrire lui-même dans le
+classement.
+\item \textbf{Un jeu qui ne dépend pas du classement.} Si le ladder ou la boutique est
+indisponible, la partie continue : le résultat est renvoyé plus tard et seuls les thèmes de
+base sont proposés.
+\item \textbf{Une IA simple, conforme au sujet.} Les IA suivent les probabilités données
+(80\,\% poser, 20\,\% enchérir ; surenchère selon qu'elles ont posé un crâne ou non).
+\end{itemize}
+
+\subsection{Sécurité}
+Tous les services partagent un secret JWT (variable \texttt{JWT\_SECRET} du fichier
+\texttt{.env}). Un jeton utilisateur dure une heure. Seul le rôle \texttt{SERVICE} peut écrire
+dans le classement. Un joueur ne peut lire que ses propres statistiques et son historique ;
+l'administrateur peut tout lire. Seuls \texttt{/ping} et Swagger sont publics.
+
+\subsection{Historique par lot}
+\paragraph{Lot 1 (livraison le 30 octobre).} Il met en place les fondations : le dépôt Git,
+les quatre services Spring Boot, la base PostgreSQL et Docker Compose. Il livre la gestion des
+comptes (inscription, connexion avec jeton JWT, consultation, modification et suppression de
+son compte), la sécurité Spring Security avec deux rôles (joueur et administrateur), le
+bannissement et le débannissement par l'administrateur, et une première interface web
+(inscription, connexion, tableau de bord, administration). À la fin du lot, seul le
+player-service expose des routes métier ; les trois autres répondent sur \texttt{/ping}.
+
+Ce lot a été testé avec 51 scénarios (35 sur l'API avec Postman, 16 sur le front avec Safari)
+et 44 tests automatiques, tous verts. Six anomalies ont été trouvées (par exemple un 401
+au lieu d'un 403 sur trois routes, une faute dans un message d'erreur, le bouton
+« Précédent » qui réaffichait le tableau de bord après la déconnexion). Elles ont été
+signalées dans des issues GitHub, corrigées, puis rejouées. Le service player, resté sur une
+ancienne version de Spring Boot, a été migré vers la 4.1.2 pour s'aligner sur les autres.
+
+\paragraph{Lot 2.} Il livre le moteur de jeu et les parties jouables : création, jointure,
+départ d'une partie, tours, enchères, défi, IA, signalement et administration. Le lot se
+termine avec 205 tests automatisés et un plan de 60 scénarios fonctionnels validés, avec
+preuves (captures).
+
+\paragraph{Lot 3.} Il ajoute le classement, l'historique, la boutique et la liaison entre
+services : à la fin d'une partie, le game-service envoie le résultat au ladder avec un
+délai maximum de 2~secondes, sans jamais bloquer la partie ; un échec est réessayé
+plus tard. Règles retenues : si une IA gagne, personne n'est gagnant ; un joueur parti
+compte comme perdant ; les IA ne sont jamais classées ; rejouer le même résultat ne crée
+pas de doublon. Un thème acheté, après résolution d'une opération simple, devient
+disponible pour tous les joueurs. Les thèmes de base sont Classic, Muertos et Celtique ;
+si le market ne répond pas, seuls ces thèmes sont proposés. Le lot est qualifié sur la
+version de l'étiquette \texttt{lot3} : 294 tests automatisés sans échec et 22 scénarios
+fonctionnels rejoués le 17~décembre, dont 21 validés avec une capture chacun et un non rejoué
+(voir les limites). Les tests automatiques ont été relancés le 18~décembre sur la version
+finale de \texttt{main}, qui ajoute les options et des finitions : 355 tests, aucun échec.
+
+Le lot comprend aussi des options facultatives, derrière des interrupteurs éteints par
+défaut (route \texttt{/api/v1/features}) : l'IA « Joueur de l'ombre » et le tournoi réduit,
+ainsi que, côté front, « Mon compte », l'accueil, le tutoriel et la messagerie. Le jeu n'en
+dépend jamais.
+
+\subsection{Tests et qualité}
+Chaque service a ses tests unitaires et d'intégration (JUnit/Mockito), lancés par
+\texttt{./mvnw clean test}. Les scénarios fonctionnels du Lot~3 (22 scénarios) sont joués
+contre les services réels lancés avec Docker, avec \texttt{curl} pour l'API (le jeton de
+service est fabriqué à partir du secret sans jamais l'afficher) et dans le navigateur pour
+le front, avec une capture par scénario. Une intégration continue GitHub Actions lance
+les tests de chaque service à chaque pull request.
+
+Ces tests ont fait apparaître plusieurs anomalies, dont voici les plus instructives.
+\begin{itemize}
+\item \textbf{Algorithme du jeton.} Player et game signent avec jjwt, qui choisit
+HS256, HS384 ou HS512 selon la longueur du secret (ici HS512). Le market décodait
+avec Spring en HS256 imposé : tous les jetons valides étaient refusés (401). L'algorithme est
+maintenant choisi selon la longueur du secret côté market.
+\item \textbf{Erreurs masquées en 403.} Dans le market, la règle \texttt{denyAll} bloquait
+aussi la redirection interne \texttt{/error} de Spring : toutes les erreurs métier
+(404, 409, 410, 422) sortaient en 403 sans corps. Il a fallu autoriser \texttt{/error}.
+\item \textbf{Colonne \texttt{result\_sent}.} Hibernate (\texttt{ddl-auto=update}) ne peut pas
+ajouter une colonne NOT NULL à une table déjà remplie : la création de partie échouait
+(500) sur une base existante. Il faut une valeur par défaut ou une migration.
+\item \textbf{Mocks manquants.} Huit tests de \texttt{GameServiceTest} échouaient car les
+nouveaux clients (market, ladder) n'étaient pas simulés.
+\item \textbf{Joueur parti absent du classement.} Seul le scénario complet sous Docker
+l'a révélé, alors que les tests automatiques passaient : le siège repris par l'IA était
+envoyé au ladder comme une IA, sans identifiant. L'envoi garde maintenant l'identité du
+joueur parti.
+\item \textbf{Corps de requête incomplet.} Le ladder répondait 500 ; il répond maintenant
+400, et les erreurs inattendues sont journalisées.
+\end{itemize}
+
+\subsection{Spécification des API}
+Les points d'entrée REST sont exposés en OpenAPI (Swagger UI) pour les quatre services
+(player, game, ladder et market), et exportés en JSON dans \texttt{docs/openapi/}.
+
+\subsection{Utilisation de l'IA générative}
+Conformément au sujet, l'ensemble des prompts fournis à des IA génératives est rendu en
+annexe. Dans le groupe, une IA a servi à proposer la répartition des rôles du Lot~2, et à
+assister la rédaction des plans de tests, des scripts de test, de la documentation et de ce
+rapport. Chaque membre a transmis ses propres prompts pour l'annexe. Chaque membre doit
+pouvoir expliquer le code rendu. Ce que nous avons vérifié nous-mêmes : exécution de tous
+les tests, relecture des réponses des scripts, lecture des fichiers de configuration,
+reproduction des anomalies.
+
+\subsection{Limites et suite}
+Plusieurs limites ont été relevées à la fin du Lot~3 et sont écrites dans le rapport de tests.
+\begin{itemize}
+\item Le cas du ladder arrêté (la partie se termine, le résultat est renvoyé ensuite) n'a pas
+été rejoué à la main ; il est couvert par les tests automatiques du game-service.
+\item Le signalement est testé par l'API, mais le bouton « Signaler » de l'historique n'a
+pas été rejoué depuis l'écran, car il demande une partie avec un autre joueur humain.
+\item Le ladder-service n'a qu'un seul test automatique ; sa qualification repose surtout
+sur les scénarios fonctionnels. Les options facultatives, fusionnées après mes scénarios, sont couvertes par des tests
+automatiques mais n'ont pas été rejouées à la main, et les 22 scénarios n'ont pas été rejoués
+sur la \texttt{main} finale.
+\item L'historique affiche la défaite mais pas le motif « abandon », et le ratio du
+classement s'affiche avec beaucoup de décimales.
+\item Un joueur banni garde un jeton valide jusqu'à son expiration (une heure), limite
+connue depuis le Lot~2 et documentée.
+\end{itemize}
