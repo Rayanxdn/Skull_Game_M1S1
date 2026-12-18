@@ -42,6 +42,13 @@ public class ReportController {
         return ResponseEntity.status(HttpStatus.CREATED).body(report);
     }
 
+    @PutMapping("/api/v1/reports/{id}/dismiss")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Classer un signalement sans suite (administrateur)")
+    public ResponseEntity<ReportResponseDto> dismissReport(@PathVariable Long id) {
+        return ResponseEntity.ok(reportService.dismissReport(id));
+    }
+
     @GetMapping("/api/v1/reports")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Consulter tous les signalements")

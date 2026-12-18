@@ -70,7 +70,7 @@
                     <td th:text="${r['reporterPseudo']}"></td>
                     <td th:text="${r['reason']}"></td>
                     <td th:text="${r['gameId'] != null ? r['gameId'] : '-'}"></td>
-                    <td th:text="${r['createdAt']}"></td>
+                    <td th:text="${r['date']}"></td>
                     <td>
                         <span class="badge"
                               th:text="${r['status'] == 'OPEN' ? 'Ouvert' : 'Traité'}"
@@ -84,6 +84,13 @@
                             <input type="hidden" name="banned" value="true">
                             <button type="submit" class="btn btn-sm btn-danger">
                                 Bannir
+                            </button>
+                        </form>
+                        <form th:if="${r['status'] == 'OPEN'}"
+                              th:action="@{/admin/reports/{id}/dismiss(id=${r['id']})}"
+                              method="post">
+                            <button type="submit" class="btn btn-sm btn-ghost">
+                                Classer sans suite
                             </button>
                         </form>
                         <span th:if="${r['status'] == 'TREATED'}">

@@ -75,6 +75,9 @@ public class PlayerService {
         if (updateDto.getPseudo() != null && !updateDto.getPseudo().trim().isEmpty()) {
             player.setPseudo(updateDto.getPseudo());
         }
+        if (updateDto.getAvatar() != null) {
+            player.setAvatar(updateDto.getAvatar());
+        }
         if (updateDto.getEmail() != null && !updateDto.getEmail().trim().isEmpty()) {
             if (!player.getEmail().equals(updateDto.getEmail())) {
                 if (playerRepository.findByEmail(updateDto.getEmail()).isPresent()) {

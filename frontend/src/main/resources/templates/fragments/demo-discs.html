@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="hand" class="hand demo-hand">
+    <div class="hand-card" th:each="n : ${#numbers.sequence(1,3)}">
+        <span class="medal">
+            <img th:src="@{/images/themes/classic/flower.svg}"
+                 alt="Fleur">
+        </span>
+        <span class="lbl">Fleur</span>
+    </div>
+
+    <div class="hand-card">
+        <span class="medal skull">
+            <img th:src="@{/images/themes/classic/skull.svg}"
+                 alt="Crâne">
+        </span>
+        <span class="lbl">Crâne</span>
+    </div>
+</div>
+
+</body>
+</html>

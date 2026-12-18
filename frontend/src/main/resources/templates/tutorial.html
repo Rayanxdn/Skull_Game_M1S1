@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tutoriel')}"></head>
+<body>
+
+<div id="tutorial-background">
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <main class="game-screen tutorial-screen">
+
+        <div class="topbar">
+            <div class="group">
+                <h1>Table d'initiation</h1>
+                <span class="badge badge-brass">Tutoriel</span>
+                <span class="badge">Démonstration</span>
+            </div>
+
+            <div class="group">
+                <a class="btn btn-ghost btn-sm"
+                   th:href="@{/}">Accueil</a>
+            </div>
+        </div>
+
+        <div class="game-main">
+
+            <section class="stage">
+                <div class="arena">
+
+                    <div class="felt" id="tutorial-hub">
+                        <span class="hub-label">Enchère</span>
+                        <span class="bid">3</span>
+                        <span class="mono">0 / 3 fleurs trouvées</span>
+                    </div>
+
+                    <div class="seat" style="left:50%;top:12%">
+                        <div class="seat-head">
+                            <span class="avatar ai">V</span>
+                            <span class="seat-name">Vesper</span>
+                            <span class="badge">IA</span>
+                        </div>
+                        <div class="seat-meta">
+                            <span class="pips">
+                                <i class="pip"></i>
+                                <i class="pip"></i>
+                            </span>
+                            <span>3 en main</span>
+                        </div>
+                    </div>
+
+                    <div class="seat" style="left:12%;top:50%">
+                        <div class="seat-head">
+                            <span class="avatar ai">O</span>
+                            <span class="seat-name">Orion</span>
+                            <span class="badge">IA</span>
+                        </div>
+                        <div class="seat-meta">
+                            <span class="pips">
+                                <i class="pip"></i>
+                                <i class="pip"></i>
+                            </span>
+                            <span>3 en main</span>
+                        </div>
+                    </div>
+
+                    <div class="seat" style="left:88%;top:50%">
+                        <div class="seat-head">
+                            <span class="avatar ai">N</span>
+                            <span class="seat-name">Nova</span>
+                            <span class="badge">IA</span>
+                        </div>
+                        <div class="seat-meta">
+                            <span class="pips">
+                                <i class="pip"></i>
+                                <i class="pip"></i>
+                            </span>
+                            <span>2 en main</span>
+                        </div>
+                    </div>
+
+                    <div class="seat me" style="left:50%;top:88%">
+                        <div class="seat-head">
+                            <span class="avatar">T</span>
+                            <span class="seat-name">Vous</span>
+                            <span class="badge badge-ok">Toi</span>
+                        </div>
+                        <div class="seat-meta">
+                            <span class="pips">
+                                <i class="pip"></i>
+                                <i class="pip"></i>
+                            </span>
+                            <span>4 en main</span>
+                        </div>
+                    </div>
+
+                    <div id="tutorial-piles">
+
+                        <div class="pile"
+                             style="left:50%;top:30%">
+                            <span class="stack">
+                                <img class="disc"
+                                     th:src="@{/images/disc-back.svg}"
+                                     alt="Disque caché">
+                            </span>
+                            <span class="count">1 disque</span>
+                        </div>
+
+                        <div class="pile"
+                             style="left:32%;top:50%">
+                            <span class="stack">
+                                <img class="disc"
+                                     th:src="@{/images/disc-back.svg}"
+                                     alt="Disque caché">
+                            </span>
+                            <span class="count">1 disque</span>
+                        </div>
+
+                        <div class="pile"
+                             style="left:68%;top:50%">
+                            <span class="stack">
+                                <img class="disc"
+                                     th:src="@{/images/disc-back.svg}"
+                                     alt="Disque caché">
+                                <img class="disc" style="top:-4px"
+                                     th:src="@{/images/disc-back.svg}"
+                                     alt="Disque caché">
+                            </span>
+                            <span class="count">2 disques</span>
+                        </div>
+
+                        <div class="pile" id="tutorial-own-pile"
+                             style="left:50%;top:70%">
+                            <span class="stack">
+                                <img class="disc"
+                                     th:src="@{/images/disc-back.svg}"
+                                     alt="Exemple de disque posé">
+                            </span>
+                            <span class="count peek">F</span>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <aside class="drawer" id="tutorial-journal">
+                <h2>Journal</h2>
+
+                <div class="drawer-body">
+                    <p class="mono">Exemples de coups</p>
+
+                    <ul class="journal">
+                        <li>Nova annonce 3 fleurs.</li>
+                        <li>Orion pose un disque.</li>
+                        <li>Vesper pose un disque.</li>
+                        <li>Début de la manche.</li>
+                    </ul>
+
+                    <div class="legend">
+                        <span class="mini flower">
+                            <img th:src="@{/images/themes/classic/flower.svg}"
+                                 alt="">
+                        </span>
+                        Fleur
+                        <span class="mini skull">
+                            <img th:src="@{/images/themes/classic/skull.svg}"
+                                 alt="">
+                        </span>
+                        Crâne
+                    </div>
+
+                    <span class="mono">Signaler un joueur</span>
+                    <div class="report-row">
+                        <span>Signaler Vesper</span>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+
+        <section class="dock">
+
+            <div class="who">
+                <p>
+                    <span class="mono">Ma main</span>
+                    · Fleurs : <b>3</b>
+                    · Crâne : <b>1</b>
+                </p>
+                <p class="subtitle">
+                    Table fixe de démonstration.
+                </p>
+            </div>
+
+            <div id="tutorial-hand">
+                <div th:replace="~{fragments/demo-discs :: hand}"></div>
+            </div>
+
+            <div class="actions" id="tutorial-actions">
+                <span class="stepper">
+                    <span class="btn btn-ghost btn-sm">−</span>
+                    <b>3</b>
+                    <span class="btn btn-ghost btn-sm">+</span>
+                </span>
+                <span class="btn btn-sm">Annoncer</span>
+                <span class="btn btn-danger btn-sm">Me retirer</span>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<div id="tutorial-overlay">
+
+    <div id="tutorial-spotlight" aria-hidden="true"></div>
+
+    <svg id="tutorial-arrow" aria-hidden="true">
+        <defs>
+            <marker id="tutorial-arrowhead"
+                    markerWidth="8" markerHeight="8"
+                    refX="7" refY="4" orient="auto">
+                <path d="M0 0 L8 4 L0 8 Z"
+                      fill="#dfaa5b"></path>
+            </marker>
+        </defs>
+
+        <line id="tutorial-arrow-line"
+              stroke="#dfaa5b"
+              stroke-width="2"
+              stroke-dasharray="7 6"
+              marker-end="url(#tutorial-arrowhead)">
+        </line>
+    </svg>
+
+    <section id="tutorial-card"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="tutorial-title"
+             aria-describedby="tutorial-text">
+
+        <div class="tutorial-card-header">
+            <span class="mono" id="tutorial-counter">
+                Étape 1 / 6
+            </span>
+            <a th:href="@{/}" id="tutorial-close">
+                Fermer ×
+            </a>
+        </div>
+
+        <div aria-live="polite">
+            <h2 id="tutorial-title"></h2>
+            <p id="tutorial-text"></p>
+        </div>
+
+        <div id="tutorial-progress" aria-hidden="true"></div>
+
+        <div class="tutorial-card-actions">
+            <button type="button" class="btn btn-ghost"
+                    id="tutorial-prev">
+                Précédent
+            </button>
+            <button type="button" class="btn"
+                    id="tutorial-next">
+                Suivant →
+            </button>
+        </div>
+
+    </section>
+</div>
+
+<link rel="stylesheet" th:href="@{/css/tutorial.css}">
+<script th:src="@{/js/tutorial.js}" defer></script>
+
+</body>
+</html>

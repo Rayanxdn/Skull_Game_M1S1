@@ -44,6 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/players/register").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/players/*/report").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/reports").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/reports/*/dismiss").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/players/*/ban").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/players").hasRole("ADMIN")
                         // GET/PUT/DELETE /players/{id} : connecté ici, "admin ou propriétaire" dans le contrôleur

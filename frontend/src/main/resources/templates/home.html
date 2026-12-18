@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accueil')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container home-page">
+
+    <section class="home-hero">
+        <div class="home-intro">
+            <p class="mono home-kicker">
+                Bluff · Stratégie · Prise de risque
+            </p>
+
+            <h1>
+                Saurez-vous <em>bluffer</em>
+                vos adversaires ?
+            </h1>
+
+            <p class="home-lead">
+                Trois fleurs, un crâne et des adversaires
+                prêts à déjouer votre stratégie.
+                Réussissez deux défis pour remporter
+                la partie.
+            </p>
+
+            <div class="row-actions home-actions">
+                <th:block th:unless="${loggedIn}">
+                    <a class="btn" th:href="@{/login}">
+                        Jouer maintenant
+                    </a>
+                    <a class="btn btn-ghost"
+                       th:href="@{/register}">
+                        Créer un compte
+                    </a>
+                </th:block>
+
+                <th:block th:if="${loggedIn}">
+                    <a class="btn" th:href="@{/dashboard}">
+                        Accéder au salon
+                    </a>
+                    <a class="btn btn-ghost"
+                       th:href="@{/games/new}">
+                        Créer une partie
+                    </a>
+                </th:block>
+            </div>
+
+            <div class="row-actions">
+                <a class="btn btn-ghost"
+                   th:href="@{/tutorial}">
+                    Lancer le tutoriel
+                </a>
+                <a class="home-rules-link" href="#regles">
+                    Découvrir les règles ↓
+                </a>
+            </div>
+        </div>
+
+        <div class="panel home-preview">
+            <p class="mono">Aperçu du jeu</p>
+
+            <div class="home-arena" aria-hidden="true">
+                <div class="home-felt">
+                    <span>Skull</span>
+                    <small>La table du bluff</small>
+                </div>
+
+                <span class="home-seat home-seat-north">J1</span>
+                <span class="home-seat home-seat-east">J2</span>
+                <span class="home-seat home-seat-south">J3</span>
+                <span class="home-seat home-seat-west">J4</span>
+            </div>
+
+            <div th:replace="~{fragments/demo-discs :: hand}"></div>
+
+            <p class="subtitle home-preview-note">
+                Quatre disques. À vous de choisir
+                lesquels poser.
+            </p>
+        </div>
+    </section>
+
+    <section id="regles" class="home-section">
+        <p class="mono home-kicker">Le principe</p>
+        <h2>Comment jouer ?</h2>
+
+        <p class="subtitle">
+            Des règles simples, des décisions difficiles.
+        </p>
+
+        <div class="home-grid home-grid-three">
+
+            <article class="panel home-card">
+                <span class="home-number">01</span>
+                <h3>Poser</h3>
+                <p>
+                    Posez secrètement un disque face cachée.
+                    À votre tour, ajoutez un disque
+                    ou lancez une enchère.
+                </p>
+            </article>
+
+            <article class="panel home-card">
+                <span class="home-number">02</span>
+                <h3>Enchérir</h3>
+                <p>
+                    Annoncez combien de fleurs vous pensez
+                    pouvoir retourner sans rencontrer de crâne.
+                    Les autres joueurs peuvent surenchérir
+                    ou se retirer.
+                </p>
+            </article>
+
+            <article class="panel home-card">
+                <span class="home-number">03</span>
+                <h3>Révéler</h3>
+                <p>
+                    Remportez le défi en retournant les fleurs
+                    annoncées, en commençant par votre pile.
+                    Un crâne vous fait perdre un disque.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="home-section">
+        <p class="mono home-kicker">Modes de jeu</p>
+        <h2>Choisissez vos adversaires</h2>
+
+        <div class="home-grid home-grid-two">
+
+            <article class="panel home-card">
+                <p class="mono">3 à 6 joueurs</p>
+                <h3>Multijoueur</h3>
+                <p>
+                    Rejoignez une table ou créez votre partie
+                    pour affronter d'autres joueurs.
+                </p>
+            </article>
+
+            <article class="panel home-card">
+                <p class="mono">Intelligence artificielle</p>
+                <h3>Contre les IA</h3>
+                <p>
+                    Ajoutez des adversaires contrôlés
+                    par ordinateur et perfectionnez
+                    votre stratégie.
+                </p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="panel home-final">
+        <h2>Prêt à relever le défi ?</h2>
+        <p class="subtitle">
+            Entrez dans le salon et faites parler votre bluff.
+        </p>
+
+        <a th:unless="${loggedIn}"
+           class="btn" th:href="@{/register}">
+            Créer un compte
+        </a>
+
+        <a th:if="${loggedIn}"
+           class="btn" th:href="@{/dashboard}">
+            Rejoindre le salon
+        </a>
+    </section>
+
+    <footer class="home-footer">
+        Skull — Projet M1 MIAGE
+    </footer>
+
+</main>
+</body>
+</html>

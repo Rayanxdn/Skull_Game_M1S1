@@ -17,6 +17,23 @@
         <input id="aiCount" type="number" min="0" max="5" th:field="*{aiCount}">
         <p class="field-error" th:if="${#fields.hasErrors('aiCount')}" th:errors="*{aiCount}"></p>
 
+        <div class="ai-mode-info">
+            <strong th:if="${shadowAi}">
+                IA intelligente — Joueur de l'ombre
+            </strong>
+            <strong th:unless="${shadowAi}">
+                IA standard
+            </strong>
+
+            <p th:if="${shadowAi}">
+                Les IA analysent les habitudes des adversaires
+                et simulent les issues possibles de la manche.
+            </p>
+            <p th:unless="${shadowAi}">
+                Les IA utilisent la stratégie standard du jeu.
+            </p>
+        </div>
+
         <label for="flowerTheme">Motif de tes fleurs</label>
         <select id="flowerTheme" th:field="*{flowerTheme}">
             <option value="">Au hasard</option>
@@ -31,8 +48,42 @@
         </select>
         <p class="field-error" th:if="${#fields.hasErrors('skullTheme')}" th:errors="*{skullTheme}"></p>
 
+        <p id="ai-summary" class="form-summary" aria-live="polite"></p>
+
         <button class="btn" type="submit">Créer la partie</button>
     </form>
+    <script>
+    (function () {
+        var max = document.getElementById("maxPlayers");
+        var ai = document.getElementById("aiCount");
+        var out = document.getElementById("ai-summary");
+        if (!max || !ai || !out) { return; }
+        // La molette fait défiler la page au lieu de changer un nombre sans qu'on le voie.
+        [max, ai].forEach(function (input) {
+            input.addEventListener("wheel", function () { input.blur(); }, { passive: true });
+        });
+        function update() {
+            var m = parseInt(max.value, 10);
+            var a = parseInt(ai.value, 10);
+            if (isNaN(m) || isNaN(a) || m < 3 || m > 6 || a < 0 || a > m - 1) {
+                out.textContent = "Choisis de 3 à 6 joueurs, et au plus " + ((isNaN(m) || m < 3 || m > 6) ? 5 : m - 1) + " IA.";
+                out.className = "form-summary warn";
+                return;
+            }
+            var free = m - 1 - a;
+            var missing = Math.max(0, 2 - a);
+            var text = "Tu joueras avec " + a + " IA : " + m + " places, dont " + free + " libre(s) pour d'autres joueurs.";
+            if (missing > 0) {
+                text += " Il faudra au moins " + missing + " autre(s) joueur(s) pour lancer la partie.";
+            }
+            out.textContent = text;
+            out.className = "form-summary" + (missing > 0 ? " warn" : "");
+        }
+        max.addEventListener("input", update);
+        ai.addEventListener("input", update);
+        update();
+    })();
+    </script>
     <p class="subtitle" style="margin-top:1.2rem"><a th:href="@{/dashboard}">Retour au tableau de bord</a></p>
 </main>
 </body>

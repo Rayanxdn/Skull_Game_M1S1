@@ -53,10 +53,20 @@ class TablePageRenderingTest {
 
         mvc.perform(get("/games/5").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("À toi de jouer")))
+                .andExpect(content().string(not(containsString("À toi de jouer"))))
                 .andExpect(content().string(containsString("Poser une fleur")))
                 .andExpect(content().string(containsString("Poser le crâne")))
                 .andExpect(content().string(not(containsString("setInterval"))));
+    }
+
+    @Test
+    void tourDeJeu_rienAuCentreDeLaTableNiPastille() throws Exception {
+        when(games.getGame(5L, "tok")).thenReturn(table("TURN_ACTION", 1, List.of("FLOWER")));
+
+        mvc.perform(get("/games/5").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("turn-pill"))))
+                .andExpect(content().string(not(containsString("class=\"hub-turn\""))));
     }
 
     @Test

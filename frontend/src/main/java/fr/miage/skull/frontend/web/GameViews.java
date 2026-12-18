@@ -1,6 +1,8 @@
 package fr.miage.skull.frontend.web;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -90,6 +92,26 @@ public final class GameViews {
                 .map(p -> String.valueOf(p.get("displayName")))
                 .findFirst()
                 .orElse("?");
+    }
+
+    private static final DateTimeFormatter DATE_TIME =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.of("Europe/Paris"));
+
+    /** Date et heure de Paris ; une date sans fuseau est lue comme de l'UTC (heure des conteneurs). */
+    public static String dateTime(Object value) {
+        if (value == null) {
+            return "";
+        }
+        String text = String.valueOf(value);
+        try {
+            return DATE_TIME.format(Instant.parse(text));
+        } catch (Exception e) {
+            try {
+                return DATE_TIME.format(LocalDateTime.parse(text).toInstant(ZoneOffset.UTC));
+            } catch (Exception ignored) {
+                return "";
+            }
+        }
     }
 
     public static String date(Object isoInstant) {

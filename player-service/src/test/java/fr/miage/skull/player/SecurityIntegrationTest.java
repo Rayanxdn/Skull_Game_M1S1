@@ -180,6 +180,81 @@ class SecurityIntegrationTest {
                 .andExpect(status().isNoContent());
     }
 
+    // ---------- Mon compte : pseudo et avatar ----------
+
+    private ResultActions updateProfile(long id, String token, Map<String, String> body) throws Exception {
+        return mockMvc.perform(put("/api/v1/players/" + id)
+                .header("Authorization", bearer(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(body)));
+    }
+
+    @Test
+    void avatar_fromTheClosedList_isSavedAndReturnedAtLogin() throws Exception {
+        String email = uniqueEmail();
+        long id = register("Bob", email);
+        String token = loginToken(email, PASSWORD);
+
+        updateProfile(id, token, Map.of("avatar", "owl-brass"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatar").value("owl-brass"))
+                .andExpect(jsonPath("$.pseudo").value("Bob"))
+                .andExpect(jsonPath("$.email").value(email));
+
+        // changer le pseudo ne touche pas à l'avatar
+        updateProfile(id, token, Map.of("pseudo", "Zoé d'Arc-2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pseudo").value("Zoé d'Arc-2"))
+                .andExpect(jsonPath("$.avatar").value("owl-brass"));
+
+        loginRequest(email, PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatar").value("owl-brass"));
+    }
+
+    @Test
+    void avatar_outsideTheClosedList_returns400() throws Exception {
+        String email = uniqueEmail();
+        long id = register("Bob", email);
+        String token = loginToken(email, PASSWORD);
+
+        for (String avatar : new String[]{"", "owl", "dragon-brass", "owl-pink", "OWL-BRASS", "owl-brass ",
+                "https://exemple.fr/a.png", "<script>alert(1)</script>"}) {
+            updateProfile(id, token, Map.of("avatar", avatar))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.invalidParams.avatar").value("Avatar inconnu"));
+        }
+    }
+
+    @Test
+    void pseudo_emptyTooLongOrWithHtml_returns400() throws Exception {
+        String email = uniqueEmail();
+        long id = register("Bob", email);
+        String token = loginToken(email, PASSWORD);
+
+        for (String pseudo : new String[]{"", "   ", "a", "a".repeat(25), "Bob ", "<b>Bob</b>"}) {
+            updateProfile(id, token, Map.of("pseudo", pseudo))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.invalidParams.pseudo").isNotEmpty());
+        }
+        updateProfile(id, token, Map.of("pseudo", "a".repeat(24))).andExpect(status().isOk());
+    }
+
+    @Test
+    void avatar_ofAnotherPlayer_returns403_andWithoutToken401() throws Exception {
+        long victimId = register("Victime", uniqueEmail());
+        String attackerEmail = uniqueEmail();
+        register("Attaquant", attackerEmail);
+
+        updateProfile(victimId, loginToken(attackerEmail, PASSWORD), Map.of("avatar", "fox-sky"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/v1/players/" + victimId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"avatar\":\"fox-sky\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
     // ---------- bannissement ----------
 
     @Test
@@ -310,6 +385,41 @@ class SecurityIntegrationTest {
                 .andExpect(status().isConflict());
     }
 
+
+    @Test
+    void dismissReport_userGets403_adminClosesItWithoutBan() throws Exception {
+        long reportedPlayerId = register("Accuse", uniqueEmail());
+        String reporterEmail = uniqueEmail();
+        register("Plaignant", reporterEmail);
+        String reporterToken = loginToken(reporterEmail, PASSWORD);
+
+        String response = mockMvc.perform(post("/api/v1/players/" + reportedPlayerId + "/report")
+                        .header("Authorization", bearer(reporterToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"Signalement infondé\"}"))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long reportId = objectMapper.readTree(response).get("id").asLong();
+
+        mockMvc.perform(put("/api/v1/reports/" + reportId + "/dismiss")
+                        .header("Authorization", bearer(reporterToken)))
+                .andExpect(status().isForbidden());
+
+        String adminToken = loginToken("admin@test.local", "AdminTest123!");
+        mockMvc.perform(put("/api/v1/reports/" + reportId + "/dismiss")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("TREATED"));
+
+        mockMvc.perform(put("/api/v1/reports/999999/dismiss")
+                        .header("Authorization", bearer(adminToken)))
+                .andExpect(status().isNotFound());
+
+        // le joueur signalé n'est pas banni : il peut toujours être consulté par l'admin
+        mockMvc.perform(get("/api/v1/players/" + reportedPlayerId).header("Authorization", bearer(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.banned").value(false));
+    }
 
     @Test
     void banningPlayer_marksOpenReportsAsTreated() throws Exception {

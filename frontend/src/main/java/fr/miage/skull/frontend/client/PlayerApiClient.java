@@ -58,6 +58,24 @@ public class PlayerApiClient {
                 .body(MAP_TYPE));
     }
 
+    /** PUT /api/v1/players/{id} : pseudo et/ou avatar (null = inchangé). Ni email ni mot de passe ici. */
+    public Map<String, Object> updateProfile(Long id, String pseudo, String avatar, String token) {
+        Map<String, Object> body = new HashMap<>();
+        if (pseudo != null) {
+            body.put("pseudo", pseudo);
+        }
+        if (avatar != null) {
+            body.put("avatar", avatar);
+        }
+        return call(() -> client.put()
+                .uri("/api/v1/players/{id}", id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .retrieve()
+                .body(MAP_TYPE));
+    }
+
     /** GET /api/v1/players : liste des joueurs, réservé à l'administrateur. */
     public List<Map<String, Object>> listPlayers(String token) {
         return call(() -> client.get()
@@ -67,6 +85,15 @@ public class PlayerApiClient {
                 .body(LIST_TYPE));
     }
 
+
+    /** PUT /api/v1/reports/{id}/dismiss : classer un signalement sans suite, réservé à l'administrateur. */
+    public Map<String, Object> dismissReport(Long reportId, String token) {
+        return call(() -> client.put()
+                .uri("/api/v1/reports/{id}/dismiss", reportId)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve()
+                .body(MAP_TYPE));
+    }
 
     /** GET /api/v1/reports : liste des signalements, réservée à l'administrateur. */
     public List<Map<String, Object>> listReports(String token) {

@@ -37,7 +37,6 @@
             <span class="badge badge-ok" th:if="${finished}">Terminée</span>
         </div>
         <div class="group">
-            <b class="win" th:if="${inProgress and myTurn}">À toi de jouer</b>
             <span th:if="${inProgress and !myTurn}">Au tour de <b th:text="${currentName}">Bob</b></span>
             <details th:if="${isPlayer and inProgress}">
                 <summary class="btn btn-danger btn-sm">Quitter la partie</summary>
@@ -63,8 +62,6 @@
                     </th:block>
                     <th:block th:unless="${bid > 0}">
                         <span class="hub-label" th:text="'Total disques : ' + ${onTable}">Total disques : 0</span>
-                        <span class="hub-turn" th:if="${inProgress and myTurn}">À toi de jouer</span>
-                        <span class="hub-turn" th:if="${inProgress and !myTurn}">Tour de <b th:text="${currentName}">Camille</b></span>
                     </th:block>
                 </div>
 

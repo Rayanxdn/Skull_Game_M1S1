@@ -11,17 +11,13 @@
 <body>
 <nav th:fragment="navbar" class="navbar">
     <a class="brand" th:href="@{/}">
-        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="16" cy="16" r="13"></circle>
-            <path d="M16 5v4M16 23v4M5 16h4M23 16h4"></path>
-            <circle cx="16" cy="14" r="4.5"></circle>
-            <path d="M13 19.5c.8 1.2 5.2 1.2 6 0"></path>
-        </svg>
+        <img class="brand-logo" th:src="@{/images/themes/classic/skull.svg}" alt="">
         <span>Skull</span>
     </a>
     <div class="nav-links" th:if="${loggedIn}">
         <a th:href="@{/dashboard}">Salon</a>
         <a th:href="@{/games/new}">Créer une partie</a>
+        <a th:if="${tournamentEnabled}" th:href="@{/tournaments}">Tournois</a>
         <a th:href="@{/ranking}">Classement</a>
         <a th:href="@{/players/{id}/history(id=${session.playerId})}">Historique</a>
         <a th:href="@{/market}">Boutique</a>
@@ -30,10 +26,14 @@
     <div class="nav-right">
         <th:block th:if="${loggedIn}">
             <span class="chip">
-                <span class="avatar" th:text="${#strings.isEmpty(currentPseudo)} ? '?' : ${#strings.toUpperCase(#strings.substring(currentPseudo, 0, 1))}">A</span>
+                <span class="avatar" th:if="${currentAvatar == null}" th:text="${#strings.isEmpty(currentPseudo)} ? '?' : ${#strings.toUpperCase(#strings.substring(currentPseudo, 0, 1))}">A</span>
+                <span class="avatar" th:if="${currentAvatar != null}" th:classappend="'tone-' + ${currentAvatar['tone']}">
+                    <svg th:replace="~{fragments/avatar :: emblem(${currentAvatar['emblem']})}"></svg>
+                </span>
                 <span th:text="${currentPseudo}">pseudo</span>
             </span>
             <span class="badge badge-admin" th:if="${isAdmin}">ADMIN</span>
+            <a class="btn btn-ghost btn-sm" th:if="${monCompte}" th:href="@{/account}">Mon compte</a>
             <form th:action="@{/logout}" method="post">
                 <button class="btn btn-ghost btn-sm" type="submit">Se déconnecter</button>
             </form>

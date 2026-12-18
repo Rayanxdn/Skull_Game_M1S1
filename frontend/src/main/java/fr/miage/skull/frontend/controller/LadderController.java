@@ -4,6 +4,7 @@ import fr.miage.skull.frontend.client.ApiException;
 import fr.miage.skull.frontend.client.LadderApiClient;
 import fr.miage.skull.frontend.client.PlayerApiClient;
 import fr.miage.skull.frontend.web.GameErrors;
+import fr.miage.skull.frontend.web.GameViews;
 import fr.miage.skull.frontend.web.SessionKeys;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -77,7 +80,7 @@ public class LadderController {
 
         try {
             List<?> games = ladder.getPlayerHistory(id, token(session));
-            model.addAttribute("games", games != null ? games : List.of());
+            model.addAttribute("games", withDates(games));
             return "history";
         } catch (ApiException e) {
             if (GameErrors.sessionExpired(e)) {
@@ -86,6 +89,23 @@ public class LadderController {
             redirect.addFlashAttribute("error", GameErrors.message(e));
             return "redirect:/ranking";
         }
+    }
+
+    /** Copie chaque partie en ajoutant « date » (heure de Paris), sans modifier la réponse du ladder. */
+    static List<Map<String, Object>> withDates(List<?> games) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        if (games == null) {
+            return rows;
+        }
+        for (Object g : games) {
+            if (g instanceof Map<?, ?> m) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                m.forEach((k, v) -> row.put(String.valueOf(k), v));
+                row.put("date", GameViews.dateTime(m.get("finishedAt")));
+                rows.add(row);
+            }
+        }
+        return rows;
     }
 
     @PostMapping("/players/{id}/report")
