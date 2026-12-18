@@ -51,6 +51,7 @@ public class TournamentService {
     private final TournamentMatchRepository matchRepository;
     private final GameRepository gameRepository;
     private final GameService gameService;
+    private final TournamentMessageRepository messageRepository;
 
     private final Random random = new SecureRandom();
 
@@ -91,6 +92,7 @@ public class TournamentService {
         entryRepository.deleteByTournamentIdAndPlayerId(tournamentId, playerId);
         List<TournamentEntry> remaining = entryRepository.findByTournamentIdOrderByIdAsc(tournamentId);
         if (remaining.isEmpty()) {
+            messageRepository.deleteByTournamentId(tournamentId);
             tournamentRepository.delete(tournament);
             return null;
         }

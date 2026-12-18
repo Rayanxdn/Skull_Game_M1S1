@@ -177,6 +177,27 @@ public class GameApiClient {
                 .body(MAP_TYPE));
     }
 
+
+    public List<Map<String, Object>> listTournamentMessages(
+            Long id, String token) {
+        return call(() -> client.get()
+                .uri("/api/v1/tournaments/{id}/messages", id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .retrieve()
+                .body(LIST_TYPE));
+    }
+
+    public Map<String, Object> sendTournamentMessage(
+            Long id, String content, String token) {
+        return call(() -> client.post()
+                .uri("/api/v1/tournaments/{id}/messages", id)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("content", content))
+                .retrieve()
+                .body(MAP_TYPE));
+    }
+
     private <T> T call(Supplier<T> request) {
         try {
             return request.get();
