@@ -34,7 +34,12 @@ h1 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem); } h2 { font-size: 1.35r
   background: var(--surface-low); border-bottom: 1px solid var(--outline-soft); position: sticky; top: 0; z-index: 20; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--text); font-family: var(--font-title); font-size: 1.55rem; }
 .brand:hover { text-decoration: none; }
-.brand svg { width: 28px; height: 28px; color: var(--brass); }
+.brand .brand-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
 .nav-links { display: flex; gap: .25rem; margin-left: 1rem; }
 .nav-links a { color: var(--muted); padding: .45rem .9rem; border-radius: var(--radius); font-weight: 500; font-size: .9rem; }
 .nav-links a:hover { color: var(--text); background: var(--surface-high); text-decoration: none; }
@@ -582,3 +587,24 @@ button.pile:hover .disc { box-shadow: 0 0 0 5px var(--brass), var(--lift); }
     grid-template-columns: 1fr;
   }
 }
+
+/* Cartes de démonstration communes */
+.demo-hand {
+  justify-content: center;
+}
+
+.demo-hand .hand-card {
+  cursor: default;
+}
+
+.demo-hand .hand-card:hover {
+  transform: none;
+  border-color: var(--outline-soft);
+}
+
+.demo-hand .medal img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
