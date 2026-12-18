@@ -27,7 +27,7 @@ public class FeaturesController {
     private final boolean tournament;
 
     public FeaturesController(@Value("${skull.options.shadow-ai.enabled:false}") boolean shadowAi,
-                              @Value("${skull.options.tournament.enabled:false}") boolean tournament) {
+                              @Value("${skull.options.tournament.enabled:true}") boolean tournament) {
         this.shadowAi = shadowAi;
         this.tournament = tournament;
     }

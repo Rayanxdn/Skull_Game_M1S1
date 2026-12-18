@@ -23,8 +23,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Aucun réglage ici : prouve que l'option est éteinte par défaut. */
-@SpringBootTest
+/** Vérifie le comportement lorsque Mon compte est explicitement désactivé. */
+@SpringBootTest(properties = "skull.options.mon-compte.enabled=false")
 @AutoConfigureMockMvc
 class AccountOptionOffTest {
 

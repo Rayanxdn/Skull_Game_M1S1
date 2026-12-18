@@ -21,7 +21,7 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/v1/tournaments")
-@ConditionalOnProperty(name = "skull.options.tournament.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "skull.options.tournament.enabled", havingValue = "true", matchIfMissing = true)
 @Tag(name = "Tournois", description = "Option : tournoi à élimination")
 @SecurityRequirement(name = "bearerAuth")
 public class TournamentController {

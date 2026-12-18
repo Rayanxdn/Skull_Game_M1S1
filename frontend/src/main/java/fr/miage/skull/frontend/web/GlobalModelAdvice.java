@@ -14,9 +14,16 @@ import java.util.List;
 public class GlobalModelAdvice {
 
     private final boolean monCompte;
+    private final boolean shadowAi;
+    private final boolean tournamentEnabled;
 
-    public GlobalModelAdvice(@Value("${skull.options.mon-compte.enabled:false}") boolean monCompte) {
+    public GlobalModelAdvice(
+            @Value("${skull.options.mon-compte.enabled:true}") boolean monCompte,
+            @Value("${skull.options.shadow-ai.enabled:false}") boolean shadowAi,
+            @Value("${skull.options.tournament.enabled:true}") boolean tournamentEnabled) {
         this.monCompte = monCompte;
+        this.shadowAi = shadowAi;
+        this.tournamentEnabled = tournamentEnabled;
     }
 
     @ModelAttribute
@@ -25,6 +32,8 @@ public class GlobalModelAdvice {
         boolean loggedIn = session != null && session.getAttribute(SessionKeys.TOKEN) != null;
         model.addAttribute("loggedIn", loggedIn);
         model.addAttribute("monCompte", monCompte);
+        model.addAttribute("shadowAi", shadowAi);
+        model.addAttribute("tournamentEnabled", tournamentEnabled);
         if (monCompte && loggedIn) {
             model.addAttribute("currentAvatar", Avatars.parse(session.getAttribute(SessionKeys.AVATAR)));
         }

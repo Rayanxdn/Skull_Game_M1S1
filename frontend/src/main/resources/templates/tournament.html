@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tournoi')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container tournament-page">
+
+    <a th:href="@{/tournaments}">← Retour aux tournois</a>
+
+    <h1 th:text="${tournament.name}">Tournoi</h1>
+
+    <div class="tournament-card-heading">
+        <span class="tournament-status"
+              th:classappend="${tournament.status}"
+              th:switch="${tournament.status}">
+
+            <span th:case="'REGISTRATION'">Inscriptions ouvertes</span>
+            <span th:case="'IN_PROGRESS'">En cours</span>
+            <span th:case="'FINISHED'">Terminé</span>
+        </span>
+
+        <span class="subtitle"
+              th:text="|${#lists.size(entries)} / 24 participants|">
+        </span>
+    </div>
+
+    <p class="alert alert-error" th:if="${error}" th:text="${error}"></p>
+    <p class="alert" th:if="${success}" th:text="${success}"></p>
+
+    <div class="tournament-hall-grid">
+
+        <section class="panel">
+            <h2>Participants</h2>
+
+            <div class="tournament-player" th:each="entry : ${entries}">
+                <span class="avatar"
+                      th:text="${#strings.substring(entry.displayName, 0, 1)}">
+                    A
+                </span>
+
+                <strong th:text="${entry.displayName}">Joueur</strong>
+
+                <span class="badge"
+                      th:if="${entry.playerId == tournament.creatorId}">
+                    Créateur
+                </span>
+
+                <span class="badge"
+                      th:if="${entry.playerId == me}">
+                    Toi
+                </span>
+
+                <span class="tournament-eliminated"
+                      th:if="${entry.eliminated}">
+                    Éliminé
+                </span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Déroulement</h2>
+
+            <div th:if="${registration}">
+                <p>
+                    Les tables seront constituées automatiquement
+                    au lancement du tournoi.
+                </p>
+                <p class="subtitle">
+                    Il faut au moins 2 joueurs pour commencer.
+                </p>
+            </div>
+
+            <div th:if="${tournament.status == 'IN_PROGRESS'}">
+                <h3 th:text="|Manche ${tournament.currentRound}|"></h3>
+                <p>
+                    Les vainqueurs humains des tables se qualifient
+                    pour la manche suivante.
+                </p>
+            </div>
+
+            <div th:if="${tournament.status == 'FINISHED'}">
+                <h3>Tournoi terminé</h3>
+                <p th:if="${tournament.winnerName != null}"
+                   th:text="|Vainqueur : ${tournament.winnerName}|">
+                </p>
+                <p th:if="${tournament.winnerName == null}">
+                    Aucun vainqueur humain.
+                </p>
+            </div>
+        </section>
+    </div>
+
+    <div class="row-actions tournament-actions"
+         th:if="${registration}">
+
+        <form th:if="${canJoin}"
+              th:action="@{/tournaments/{id}/join(id=${tournament.id})}"
+              method="post">
+            <button class="btn" type="submit">S'inscrire</button>
+        </form>
+
+        <form th:if="${registered}"
+              th:action="@{/tournaments/{id}/leave(id=${tournament.id})}"
+              method="post">
+            <button class="btn btn-ghost" type="submit">
+                Se désinscrire
+            </button>
+        </form>
+
+        <form th:if="${creator}"
+              th:action="@{/tournaments/{id}/start(id=${tournament.id})}"
+              method="post">
+            <button class="btn" type="submit"
+                    th:disabled="${!canStart}">
+                Lancer le tournoi
+            </button>
+        </form>
+    </div>
+
+    <section th:unless="${#lists.isEmpty(tournament.matches)}">
+        <h2>Manches et tables</h2>
+
+        <div class="tournament-list">
+            <article class="panel tournament-card"
+                     th:each="match : ${tournament.matches}">
+
+                <div class="tournament-card-heading">
+                    <h3 th:text="|Manche ${match.round} · Table ${match.table + 1}|">
+                    </h3>
+                    <span th:text="${match.finished ? 'Terminée' : 'En cours'}">
+                    </span>
+                </div>
+
+                <div class="tournament-player"
+                     th:each="name : ${match.playerNames}">
+                    <span th:text="${name}"></span>
+                </div>
+
+                <p th:if="${match.finished}"
+                   th:text="${match.winnerName != null
+                     ? 'Vainqueur : ' + match.winnerName
+                     : 'Aucun vainqueur humain'}">
+                </p>
+
+                <a class="btn"
+                   th:if="${!match.finished
+                     and #lists.contains(myGameIds, match.gameId.toString())}"
+                   th:href="@{/games/{id}(id=${match.gameId})}">
+                    Accéder à ma table
+                </a>
+            </article>
+        </div>
+    </section>
+
+    <div class="row-actions">
+        <a class="btn btn-ghost"
+           th:href="@{/tournaments/{id}(id=${tournament.id})}">
+            Actualiser le tournoi
+        </a>
+    </div>
+
+</main>
+
+</body>
+</html>

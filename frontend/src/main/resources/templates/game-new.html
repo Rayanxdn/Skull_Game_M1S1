@@ -17,6 +17,23 @@
         <input id="aiCount" type="number" min="0" max="5" th:field="*{aiCount}">
         <p class="field-error" th:if="${#fields.hasErrors('aiCount')}" th:errors="*{aiCount}"></p>
 
+        <div class="ai-mode-info">
+            <strong th:if="${shadowAi}">
+                IA intelligente — Joueur de l'ombre
+            </strong>
+            <strong th:unless="${shadowAi}">
+                IA standard
+            </strong>
+
+            <p th:if="${shadowAi}">
+                Les IA analysent les habitudes des adversaires
+                et simulent les issues possibles de la manche.
+            </p>
+            <p th:unless="${shadowAi}">
+                Les IA utilisent la stratégie standard du jeu.
+            </p>
+        </div>
+
         <label for="flowerTheme">Motif de tes fleurs</label>
         <select id="flowerTheme" th:field="*{flowerTheme}">
             <option value="">Au hasard</option>
