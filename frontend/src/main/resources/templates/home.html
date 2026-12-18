@@ -46,9 +46,15 @@
                 </th:block>
             </div>
 
-            <a class="home-rules-link" href="#regles">
-                Découvrir les règles ↓
-            </a>
+            <div class="row-actions">
+                <a class="btn btn-ghost"
+                   th:href="@{/tutorial}">
+                    Lancer le tutoriel
+                </a>
+                <a class="home-rules-link" href="#regles">
+                    Découvrir les règles ↓
+                </a>
+            </div>
         </div>
 
         <div class="panel home-preview">
@@ -66,18 +72,7 @@
                 <span class="home-seat home-seat-west">J4</span>
             </div>
 
-            <div class="home-hand"
-                 role="img"
-                 aria-label="Trois fleurs et un crâne">
-                <span class="home-disc home-flower"
-                      aria-hidden="true">✿</span>
-                <span class="home-disc home-flower"
-                      aria-hidden="true">✿</span>
-                <span class="home-disc home-flower"
-                      aria-hidden="true">✿</span>
-                <span class="home-disc home-skull"
-                      aria-hidden="true">☠</span>
-            </div>
+            <div th:replace="~{fragments/demo-discs :: hand}"></div>
 
             <p class="subtitle home-preview-note">
                 Quatre disques. À vous de choisir
