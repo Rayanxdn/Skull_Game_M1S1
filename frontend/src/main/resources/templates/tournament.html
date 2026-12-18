@@ -161,6 +161,37 @@
         </a>
     </div>
 
+
+    <section class="panel tournament-chat"
+             th:if="${registered}"
+             th:attr="data-chat-url=@{/tournaments/{id}/messages(id=${tournament.id})}">
+
+        <div class="chat-heading">
+            <h2>Discussion du tournoi</h2>
+            <span class="subtitle">Participants uniquement</span>
+        </div>
+
+        <div id="chat-messages" class="chat-messages"
+             role="log" aria-live="polite">
+            <p class="subtitle">Chargement des messages...</p>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+            <input id="chat-input"
+                   type="text"
+                   maxlength="500"
+                   placeholder="Écris ton message..."
+                   aria-label="Message"
+                   autocomplete="off"
+                   required>
+            <button class="btn" type="submit">Envoyer</button>
+        </form>
+
+        <p id="chat-error" class="subtitle" role="status"></p>
+    </section>
+
+    <script th:src="@{/js/tournament-chat.js}" defer></script>
+
 </main>
 
 </body>
