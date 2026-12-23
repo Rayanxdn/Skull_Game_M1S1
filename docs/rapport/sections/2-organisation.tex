@@ -1,47 +1,46 @@
 \subsection{Équipe et rôles}
-Le groupe compte cinq membres. Un sixième, JM, avait rejoint le projet mais l'a quitté en cours de route. Les rôles ont évolué d'un lot à l'autre.
+Le groupe compte cinq membres. Un sixième membre, Jean-Marc JORITE, avait rejoint le projet mais l'a quitté en cours de route. Les rôles ont évolué d'un lot à l'autre.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabular}{p{2.6cm}p{9.5cm}}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}X@{}}
 \toprule
-Membre & Rôle \\
+\textbf{Membre} & \textbf{Contributions principales} \\
 \midrule
-Rayane & Architecte : dépôt GitHub, contrats communs entre services, sécurité JWT et relecture. Sécurité et IA du game-service (Lot~2). Au Lot~3 : jeton de service, intégration, options (features, IA « Joueur de l'ombre », tournoi réduit). \\
-Rania & Tests et documentation aux trois lots : plans et rapports de tests, preuves, descriptifs de lots, architecture, intégration continue, export OpenAPI, ce rapport. \\
-Maxime & Interfaces du moteur de jeu et modèles d'état (Lot~2) ; service de classement (ladder), envoi du résultat depuis le game-service, pages Historique et Classement (Lot~3). \\
-Eric & Signalements et interface d'administration (Lot~2) ; service boutique (market), vérification des thèmes, pages Boutique (Lot~3). \\
-Kamilia & Front-end (Lot~1), reprise du moteur de règles, rôle laissé vacant par le départ de JM (Lot~2) ; options du Lot~3 (Mon compte, accueil, tutoriel, messagerie) et relecture des PR du front. \\
+Rayane TOUAK & Architecture, sécurité JWT, intégration des services, gestion des options, IA et moteur de tournoi. \\
+\addlinespace[2pt]
+Kamilia HACINI & Moteur des règles du jeu, intégration au service de jeu, interfaces UI/UX, Mon compte, page d'accueil, tutoriel et messagerie de tournoi. \\
+\addlinespace[2pt]
+Maxime VILLAIN & Interfaces et modèles d'état du moteur, service de classement, transmission des résultats, historique et interfaces associées. \\
+\addlinespace[2pt]
+Eric PAYEN & Signalements, administration, service de boutique, vérification des thèmes et interface de la boutique. \\
+\addlinespace[2pt]
+Rania ZAKRAF & Qualification fonctionnelle et structurelle, plans et rapports de tests, documentation, OpenAPI et intégration continue. \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Répartition des rôles}
 \end{table}
 
 \subsection{Méthode de travail}
-Nous travaillons avec Git et GitHub. Chaque sujet a sa branche
-(\texttt{feature/lotN-<sujet>}), créée depuis la branche d'intégration à jour et
-intégrée par pull request relue par un autre membre. La branche \texttt{main} est
-protégée : une pull request et une approbation sont nécessaires. Les messages de commit
-sont courts, en français, préfixés par un type (\texttt{ci}, \texttt{docs}, \texttt{fix}, \dots).
+Le développement collaboratif s'est appuyé sur Git et GitHub. Les tâches ont été réparties entre les membres de l'équipe et organisées dans des branches dédiées. Les pull requests et les revues de code ont facilité l'intégration des différentes contributions.
 
-Avant chaque lot, un tableau de règles de gestion (cas que le sujet laisse ouverts :
-quitter une partie, nombre minimum de joueurs, \dots) et des contrats communs
-(interfaces Java, routes, codes HTTP) sont validés ensemble. Quand un rôle dépend d'un
-autre, on simule l'élément manquant (par exemple un moteur de jeu provisoire) et on le
-signale dans le groupe pour éviter les conflits. Les échanges se font sur un salon Discord.
+Pour faciliter le développement parallèle des fonctionnalités, l'équipe a défini des contrats communs entre les services, notamment les interfaces Java, les endpoints REST et les codes de réponse HTTP, en tenant compte des exigences du sujet.
+
+Cette organisation a permis de développer plusieurs fonctionnalités en parallèle. Lorsque certaines dépendances n'étaient pas encore disponibles, des implémentations provisoires ont été utilisées afin de poursuivre le développement.
+
+Les échanges et la coordination entre les membres ont principalement été réalisés sur Discord.
 
 \subsection{Calendrier}
 Le Lot~1 est livré fin octobre. Pour le Lot~2, les rôles sont répartis le 15 novembre, les
 contrats fixés du 15 au 17, la fin visée au 24 novembre et l'intégration dans
 \texttt{develop} au 26 novembre, avec deux jours d'intégration et deux jours de
 documentation avant la livraison. Les rôles du Lot~3 sont donnés le 10 décembre.
-La présentation finale est prévue le 18 décembre.
+La livraison du Lot~3, prévue le 11 décembre, est remise le 18 décembre avec l'accord de l'enseignant. La présentation finale a été fixée au 18 décembre.
 
 \subsection{Difficultés rencontrées}
-Au Lot~3, plusieurs branches n'avaient pas suivi la règle « partir de la même base » :
-nous avons eu des conflits de fusion (configuration, service JWT, service de jeu) qu'il
-a fallu résoudre à la main en gardant les deux versions. De plus, \texttt{main} avait
-avancé plus vite que \texttt{develop} après des corrections du Lot~2 faites directement
-dessus ; \texttt{main} est donc devenue la base de référence pour le Lot~3. Le départ de JM a laissé un rôle du
-Lot~2 sans titulaire pendant plusieurs jours ; il a fallu le reprendre en cours de route.
+L'une des principales difficultés du projet a été la coordination des développements réalisés en parallèle, notamment en raison des dépendances entre les différents services. Les phases d'intégration ont nécessité la résolution de conflits de fusion et l'harmonisation de certaines configurations et interfaces.
+
+Le départ de Jean-Marc JORITE en cours de projet a également nécessité une redistribution des responsabilités au sein de l'équipe afin d'assurer la continuité du développement.
+
+Ces difficultés ont conduit l'équipe à adapter son organisation et à accorder une attention particulière aux contrats entre services et aux phases d'intégration.

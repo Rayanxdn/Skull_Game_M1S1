@@ -1,5 +1,5 @@
 \subsection{Architecture}
-L'application est composée de cinq services Spring Boot et d'une base PostgreSQL,
+L'application est composée de quatre services métier REST et d'un client web Spring Boot, soit cinq applications Spring Boot, ainsi que d'une base PostgreSQL,
 lancés ensemble par Docker Compose (\texttt{docker compose up -{}-build -d}) :
 
 \begin{figure}[H]
@@ -18,6 +18,7 @@ lancés ensemble par Docker Compose (\texttt{docker compose up -{}-build -d}) :
 \draw[->] (front) -- (game);
 \draw[->] (front) -- (ladder);
 \draw[->] (front) -- (market);
+\draw[->, dashed] (game) -- (player);
 \draw[->, dashed] (game) -- (ladder);
 \draw[->, dashed] (game) to[bend left=45] (market);
 \draw[->] (player) -- (pg);
@@ -25,7 +26,7 @@ lancés ensemble par Docker Compose (\texttt{docker compose up -{}-build -d}) :
 \draw[->] (ladder) -- (pg);
 \draw[->] (market) -- (pg);
 \end{tikzpicture}
-\caption{Architecture générale (traits pleins : appels du front ; pointillés : appels du game-service vers le ladder, pour envoyer le résultat, et vers le market, pour lire les thèmes)}
+\caption{Architecture générale. Flèches pleines : appels du client web et accès à PostgreSQL. Flèches pointillées : appels du game-service au player-service (vérification du compte), au ladder (résultats) et au market (thèmes). Les ports indiqués sont ceux exposés sur l'hôte.}
 \end{figure}
 
 \begin{table}[H]
@@ -42,21 +43,25 @@ frontend & 8080 & interface web (Thymeleaf) \\
 PostgreSQL & 5432 & base « skull » \\
 \bottomrule
 \end{tabular}
-\caption{Services de l'application}
+\caption{Applications et ports exposés sur l'hôte}
 \end{table}
+
+Dans le réseau Docker, chaque application écoute sur le port 8080 et les services sont joints par leur nom DNS, par exemple \texttt{http://game-service:8080}. Sur la machine hôte, le port publié du game-service est 8082. PostgreSQL est accessible via le service \texttt{db} sur le port 5432.
 
 \subsection{Choix de conception}
 \begin{itemize}
 \item \textbf{Un service par domaine.} Le sujet recommande quatre services (joueurs, parties,
 classement, boutique). Nous l'avons suivi : chaque service a son code, ses tests et son
 Dockerfile, ce qui permet à chacun de travailler sans bloquer les autres.
-\item \textbf{Un front léger.} Le front (Thymeleaf) ne contient pas de logique de jeu : il
-appelle les API REST. Le sujet précise que le web service est l'essentiel du projet.
+\item \textbf{Une interface séparée des règles.} Le front (Thymeleaf) organise le rendu, la session, les actions affichées et les appels REST. Le serveur reste l'autorité sur les règles : une action masquée par l'interface ne peut pas contourner les validations du moteur. Le sujet précise que le web service est l'essentiel du projet.
+\item \textbf{Séparation du moteur et de l'orchestration.} La classe \texttt{SkullGameEngine} implémente l'interface \texttt{GameEngine}. Elle centralise les phases de pose initiale, de jeu, d'enchères, de défi et de fin de partie. Elle valide le joueur courant et le coup, applique les règles à une copie de travail et retourne un nouvel état. Les records \texttt{GameState} et \texttt{PlayerState} et leurs copies défensives évitent de modifier directement l'état précédent. Le moteur peut ainsi être testé sans base ni requête HTTP ; une source d'aléa injectée permet de reproduire les tests.
+\item \textbf{Orchestration et persistance de la partie.} Le \texttt{GameService} gère le cycle de vie, les participants et les tours des IA. Il désérialise l'état JSON, appelle le moteur, puis synchronise et persiste le nouvel état. Ce choix permet de conserver un instantané cohérent des données du jeu. Le \texttt{GameMapper} construit une vue filtrée plutôt que de transmettre l'état complet : seuls les disques privés du joueur authentifié lui sont visibles.
+\item \textbf{Messagerie et accès au tournoi.} Les messages sont persistés dans le game-service. Le contrôleur REST vérifie l'appartenance de l'utilisateur authentifié au tournoi avant lecture ou envoi ; il refuse les contenus vides et limite les messages à 500 caractères. Le client web interroge périodiquement l'API et affiche au plus les 100 derniers messages dans l'ordre chronologique. Ce mécanisme est simple à intégrer, avec pour compromis un délai d'actualisation et des requêtes régulières.
 \item \textbf{Une seule base PostgreSQL.} Une seule instance suffit à cette échelle et
 simplifie le déploiement ; elle garde les données entre deux utilisations grâce à un
 volume Docker.
-\item \textbf{Un secret JWT partagé.} Tous les services valident les mêmes jetons avec
-une variable d'environnement commune, jamais versionnée.
+\item \textbf{Un secret JWT partagé.} Les quatre services métier valident les jetons avec
+une variable d'environnement commune. La valeur de production doit rester hors du dépôt ; le fichier d'exemple contient des valeurs de développement à remplacer.
 \item \textbf{Un jeton de service court.} Pour les appels entre services, un jeton de rôle
 \texttt{SERVICE} valable 60~secondes évite qu'un joueur puisse écrire lui-même dans le
 classement.
@@ -67,11 +72,37 @@ base sont proposés.
 (80\,\% poser, 20\,\% enchérir ; surenchère selon qu'elles ont posé un crâne ou non).
 \end{itemize}
 
+Lorsqu'un joueur effectue une action depuis l'interface, celle-ci est transmise au service de jeu par une requête REST. Le \texttt{GameService} assure l'orchestration de la partie et délègue la validation ainsi que l'application des règles au \texttt{SkullGameEngine}. Le nouvel état est ensuite persisté et une représentation filtrée est retournée au client afin d'actualiser l'interface sans exposer les informations privées des autres joueurs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  flowbox/.style={draw, rounded corners=2pt, align=center, text width=3.25cm, minimum height=1.35cm, inner sep=4pt, font=\small, fill=cbBlue!15},
+  flowlink/.style={->, >=Stealth, semithick, draw=black!75}
+]
+\node[flowbox, fill=cbGreen!15] (front) at (0,0) {\textbf{Frontend}\\[-1pt] \footnotesize Action du joueur};
+\node[flowbox] (ctrl) at (4.0,0) {\textbf{Contrôleur REST}\\[-1pt] \footnotesize Réception HTTP};
+\node[flowbox] (svc) at (8.0,0) {\textbf{GameService}\\[-1pt] \footnotesize Orchestration de la partie};
+\node[flowbox, fill=cbOrange!20] (engine) at (12.0,0) {\textbf{SkullGameEngine}\\[-1pt] \footnotesize Validation et règles};
+\node[flowbox] (store) at (12.0,-2.35) {\textbf{GameService}\\\footnotesize Persistance dans PostgreSQL};
+\node[flowbox] (map) at (8.0,-2.35) {\textbf{GameMapper}\\[-1pt] \footnotesize Vue filtrée};
+\node[flowbox, fill=cbGreen!15] (view) at (4.0,-2.35) {\textbf{Frontend}\\[-1pt] \footnotesize Actualisation de l'interface};
+\draw[flowlink] (front) -- (ctrl);
+\draw[flowlink] (ctrl) -- (svc);
+\draw[flowlink] (svc) -- (engine);
+\draw[flowlink] (engine) -- (store);
+\draw[flowlink] (store) -- (map);
+\draw[flowlink] (map) -- (view);
+\end{tikzpicture}
+\caption{Traitement d'une action de jeu valide et communication entre les différentes couches de l'application (flux simplifié).}
+\end{figure}
+
 \subsection{Sécurité}
-Tous les services partagent un secret JWT (variable \texttt{JWT\_SECRET} du fichier
-\texttt{.env}). Un jeton utilisateur dure une heure. Seul le rôle \texttt{SERVICE} peut écrire
-dans le classement. Un joueur ne peut lire que ses propres statistiques et son historique ;
-l'administrateur peut tout lire. Seuls \texttt{/ping} et Swagger sont publics.
+Les quatre services métier utilisent un secret JWT partagé (variable \texttt{JWT\_SECRET} du fichier \texttt{.env}). La durée de validité par défaut d'un jeton utilisateur est d'une heure. Le client web conserve le jeton en session et le transmet dans l'en-tête \texttt{Authorization: Bearer}. Les routes d'inscription, de connexion, de vérification \texttt{/ping} et de documentation Swagger sont publiques selon le service ; les routes métier nécessitent une authentification et, selon l'action, un rôle ou une vérification de propriété.
+
+Seul le rôle \texttt{SERVICE} peut écrire les résultats dans le classement. Un joueur ne peut lire que ses propres statistiques et son historique ; l'administrateur peut consulter les données de tous les joueurs.
+
+La validité cryptographique du JWT ne suffit pas à autoriser une requête : le player-service recharge le compte et refuse un compte banni ; le game-service consulte également l'état du compte via \texttt{AccountStatusChecker}. Si cette vérification est indisponible, le game-service refuse la requête (503). Le bannissement bloque donc l'accès à ces deux services avant même l'expiration du jeton.
 
 \subsection{Historique par lot}
 \paragraph{Lot 1 (livraison le 30 octobre).} Il met en place les fondations : le dépôt Git,
@@ -83,42 +114,51 @@ bannissement et le débannissement par l'administrateur, et une première interf
 player-service expose des routes métier ; les trois autres répondent sur \texttt{/ping}.
 
 Ce lot a été testé avec 51 scénarios (35 sur l'API avec Postman, 16 sur le front avec Safari)
-et 44 tests automatiques, tous verts. Six anomalies ont été trouvées (par exemple un 401
+et 44 tests automatiques, tous réussis. Six anomalies ont été trouvées (par exemple un 401
 au lieu d'un 403 sur trois routes, une faute dans un message d'erreur, le bouton
 « Précédent » qui réaffichait le tableau de bord après la déconnexion). Elles ont été
 signalées dans des issues GitHub, corrigées, puis rejouées. Le service player, resté sur une
-ancienne version de Spring Boot, a été migré vers la 4.1.2 pour s'aligner sur les autres.
+ancienne version de Spring Boot, a été migré vers la branche Spring Boot 4 (version 4.1.2 dans le code final, alors que le game-service utilise 4.1.1).
 
-\paragraph{Lot 2.} Il livre le moteur de jeu et les parties jouables : création, jointure,
-départ d'une partie, tours, enchères, défi, IA, signalement et administration. Le lot se
+\paragraph{Lot 2.} Il livre le moteur de jeu et les parties jouables : création de parties, possibilité de les rejoindre ou de les quitter, tours, enchères, défi, IA, signalement et administration. Le lot se
 termine avec 205 tests automatisés et un plan de 60 scénarios fonctionnels validés, avec
 preuves (captures).
 
 \paragraph{Lot 3.} Il ajoute le classement, l'historique, la boutique et la liaison entre
 services : à la fin d'une partie, le game-service envoie le résultat au ladder avec un
-délai maximum de 2~secondes, sans jamais bloquer la partie ; un échec est réessayé
-plus tard. Règles retenues : si une IA gagne, personne n'est gagnant ; un joueur parti
+délai d'attente borné ; une indisponibilité du ladder n'empêche pas la fin de partie, et un échec d'envoi est réessayé plus tard. Règles retenues : si une IA gagne, personne n'est gagnant ; un joueur parti
 compte comme perdant ; les IA ne sont jamais classées ; rejouer le même résultat ne crée
 pas de doublon. Un thème acheté, après résolution d'une opération simple, devient
 disponible pour tous les joueurs. Les thèmes de base sont Classic, Muertos et Celtique ;
-si le market ne répond pas, seuls ces thèmes sont proposés. Le lot est qualifié sur la
-version de l'étiquette \texttt{lot3} : 294 tests automatisés sans échec et 22 scénarios
-fonctionnels rejoués le 17~décembre, dont 21 validés avec une capture chacun et un non rejoué
-(voir les limites). Les tests automatiques ont été relancés le 18~décembre sur la version
-finale de \texttt{main}, qui ajoute les options et des finitions : 355 tests, aucun échec.
+si le service de boutique est indisponible, seuls ces thèmes sont proposés. Le lot est qualifié sur la
+version de livraison du Lot~3 : 294 tests automatisés sans échec et 22 scénarios fonctionnels prévus le 17 décembre, dont 21 validés avec preuves et un non rejoué lors de cette campagne. Les tests automatiques ont été relancés le 18 décembre sur la version finale du projet, qui ajoute les options et des finitions : 355 tests recensés, 354 réussis, un ignoré et aucun échec ni erreur.
 
-Le lot comprend aussi des options facultatives, derrière des interrupteurs éteints par
-défaut (route \texttt{/api/v1/features}) : l'IA « Joueur de l'ombre » et le tournoi réduit,
-ainsi que, côté front, « Mon compte », l'accueil, le tutoriel et la messagerie. Le jeu n'en
-dépend jamais.
+Le lot comprend également l'IA « Joueur de l'ombre », le tournoi à élimination et son interface avec messagerie, ainsi que « Mon compte », l'accueil et le tutoriel. Dans la configuration finale, les options Tournoi et Mon compte sont activées par défaut, tandis que le Joueur de l'ombre est désactivé. Les propriétés applicatives et les variables d'environnement permettent de modifier ces choix. La route \texttt{/api/v1/features} expose l'état des options backend (tournoi et IA). L'accueil et le tutoriel sont des fonctionnalités du front ; la messagerie dépend de l'activation du tournoi. Le jeu de base ne dépend d'aucune de ces options.
 
 \subsection{Tests et qualité}
-Chaque service a ses tests unitaires et d'intégration (JUnit/Mockito), lancés par
-\texttt{./mvnw clean test}. Les scénarios fonctionnels du Lot~3 (22 scénarios) sont joués
-contre les services réels lancés avec Docker, avec \texttt{curl} pour l'API (le jeton de
-service est fabriqué à partir du secret sans jamais l'afficher) et dans le navigateur pour
-le front, avec une capture par scénario. Une intégration continue GitHub Actions lance
-les tests de chaque service à chaque pull request.
+La qualification structurelle s'appuie sur les tests automatiques (JUnit et Mockito selon les modules), lancés par \texttt{./mvnw clean test} dans chaque application. Le moteur est notamment testé dans \texttt{SkullGameEngineTest} (coups interdits, enchères, défi, victoire, non-mutation de l'état et simulations). \texttt{GameMapperViewTest} vérifie le masquage des disques privés et \texttt{GameApiIntegrationTest} exerce le contrat HTTP. Des tests de contrôleurs et de rendu vérifient également le parcours utilisateur. GitHub Actions automatise le lancement des tests.
+
+La qualification fonctionnelle a été effectuée sous Docker, avec \texttt{curl} pour les API et un navigateur pour le front. Sur les 22 scénarios prévus au Lot~3, 21 ont été validés avec captures sur la version de livraison du Lot~3, et un n'a pas été rejoué. Les résultats de la campagne automatique finale sont détaillés ci-dessous.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Application & Lot 3 & Version finale & Ignorés & Échecs/erreurs \\
+\midrule
+player-service & 35 & 43 & 0 & 0 \\
+game-service & 135 & 157 & 1 & 0 \\
+ladder-service & 1 & 1 & 0 & 0 \\
+market-service & 24 & 24 & 0 & 0 \\
+frontend & 99 & 130 & 0 & 0 \\
+\midrule
+Total & 294 & 355 & 1 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Nombre de tests recensés (colonne Ignorés : campagne finale). Sources : rapport de tests du Lot~3 et preuves des campagnes automatiques.}
+\end{table}
+
+Les preuves et le détail des scénarios figurent dans le \href{https://github.com/Rayanxdn/Skull_Game_M1S1/blob/feature/lot3-rapport-final/docs/rapport_tests_lot3.pdf}{rapport de tests du Lot~3}, le plan de tests Excel et le dossier des captures du dépôt. La traçabilité Git est conservée via les liens vers la \href{https://github.com/Rayanxdn/Skull_Game_M1S1/tree/1de7369}{version de livraison du Lot~3} et la \href{https://github.com/Rayanxdn/Skull_Game_M1S1/tree/40d5d21b10fa882c77d741f8877286a19c5debe1}{version finale du 18 décembre 2026}.
 
 Ces tests ont fait apparaître plusieurs anomalies, dont voici les plus instructives.
 \begin{itemize}
@@ -142,32 +182,39 @@ joueur parti.
 400, et les erreurs inattendues sont journalisées.
 \end{itemize}
 
+\paragraph{Vérifications complémentaires.}
+Le test \texttt{ShadowMeasureTest}, initialement ignoré car conditionné par la propriété \texttt{shadow.games}, a été exécuté avec succès : dix parties terminées, dont sept victoires du Joueur de l'ombre. Des tests manuels ont également confirmé le fonctionnement de la messagerie du tournoi, du signalement depuis l'historique et de la reprise du classement après une indisponibilité. Ces vérifications sont distinctes des campagnes initiales.
+
 \subsection{Spécification des API}
 Les points d'entrée REST sont exposés en OpenAPI (Swagger UI) pour les quatre services
 (player, game, ladder et market), et exportés en JSON dans \texttt{docs/openapi/}.
 
 \subsection{Utilisation de l'IA générative}
-Conformément au sujet, l'ensemble des prompts fournis à des IA génératives est rendu en
-annexe. Dans le groupe, une IA a servi à proposer la répartition des rôles du Lot~2, et à
-assister la rédaction des plans de tests, des scripts de test, de la documentation et de ce
-rapport. Chaque membre a transmis ses propres prompts pour l'annexe. Chaque membre doit
-pouvoir expliquer le code rendu. Ce que nous avons vérifié nous-mêmes : exécution de tous
-les tests, relecture des réponses des scripts, lecture des fichiers de configuration,
-reproduction des anomalies.
+Des outils d'intelligence artificielle générative ont accompagné la conception, le développement, le débogage, la préparation des tests, la documentation et l'organisation du projet. Les propositions obtenues ont été confrontées aux besoins du projet et vérifiées notamment par la relecture du code et l'exécution de tests. Les outils et les principaux usages déclarés par chaque membre sont présentés en annexe.
 
-\subsection{Limites et suite}
-Plusieurs limites ont été relevées à la fin du Lot~3 et sont écrites dans le rapport de tests.
-\begin{itemize}
-\item Le cas du ladder arrêté (la partie se termine, le résultat est renvoyé ensuite) n'a pas
-été rejoué à la main ; il est couvert par les tests automatiques du game-service.
-\item Le signalement est testé par l'API, mais le bouton « Signaler » de l'historique n'a
-pas été rejoué depuis l'écran, car il demande une partie avec un autre joueur humain.
-\item Le ladder-service n'a qu'un seul test automatique ; sa qualification repose surtout
-sur les scénarios fonctionnels. Les options facultatives, fusionnées après mes scénarios, sont couvertes par des tests
-automatiques mais n'ont pas été rejouées à la main, et les 22 scénarios n'ont pas été rejoués
-sur la \texttt{main} finale.
-\item L'historique affiche la défaite mais pas le motif « abandon », et le ratio du
-classement s'affiche avec beaucoup de décimales.
-\item Un joueur banni garde un jeton valide jusqu'à son expiration (une heure), limite
-connue depuis le Lot~2 et documentée.
-\end{itemize}
+\clearpage
+\subsection{Limites et perspectives d'amélioration}
+À l'issue du développement, plusieurs axes d'amélioration ont été identifiés. Ils concernent principalement l'approfondissement de la qualification, l'harmonisation de certains comportements entre les services et l'amélioration continue de l'expérience utilisateur.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{8.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Limite identifiée} & \textbf{Perspective d'amélioration} \\
+\midrule
+\textbf{Qualification fonctionnelle.} La campagne complète de 22 scénarios du Lot~3 n'a pas été rejouée sur la version finale. Des vérifications ciblées ont confirmé le signalement depuis l'historique et la reprise du classement après indisponibilité. & Compléter la campagne de non-régression sur la version finale. \\
+\addlinespace[3pt]
+\textbf{Tests structurels.} Le ladder-service compte un seul test automatique. La campagne finale couvre plusieurs options (tournoi, IA, compte, tutoriel), mais la couverture automatique spécifique de la messagerie n'est pas établie, malgré sa vérification fonctionnelle. & Renforcer les tests unitaires et d'intégration du classement et de la messagerie. \\
+\addlinespace[3pt]
+\textbf{Sécurité.} Le bannissement est vérifié immédiatement dans player et game ; ce contrôle n'est pas établi pour les autres services. & Harmoniser les contrôles du statut des comptes entre services. \\
+\addlinespace[3pt]
+\textbf{Documentation REST.} OpenAPI indique 200 pour le signalement, contre 201 observé. & Aligner les réponses documentées sur les réponses réelles. \\
+\addlinespace[3pt]
+\textbf{Performances.} Aucune mesure de performance globale au Lot~3. & Réaliser des tests de charge et mesurer les performances des services. \\
+\addlinespace[3pt]
+\textbf{Expérience utilisateur.} L'historique n'affiche pas le motif « abandon » ; le ratio du classement comporte de nombreuses décimales. & Améliorer la présentation des statistiques, de l'historique et des retours visuels. \\
+\bottomrule
+\end{tabularx}
+\caption{Limites identifiées et perspectives d'amélioration}
+\end{table}

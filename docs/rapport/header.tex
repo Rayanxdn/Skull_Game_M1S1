@@ -1,8 +1,9 @@
 % Imports et commandes du rapport (base : modèle fourni)
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
-\usepackage[textwidth=17mm]{todonotes}
+\usepackage{lmodern}
+\ifdefined\pdfmapfile\pdfmapfile{+lm.map}\fi
+\usepackage[provide=*,french]{babel}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usepackage{xspace}
@@ -10,7 +11,25 @@
 \usepackage{float}
 \usepackage{amsmath}
 \usepackage{booktabs}
-\usepackage{hyperref}
+\usepackage[left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm,headheight=14pt]{geometry}
+\usepackage{graphicx}
+\usepackage{array,tabularx}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\setstretch{1.0}
+\usepackage{enumitem}
+\setlist[itemize]{itemsep=1pt,topsep=3pt,parsep=0pt,partopsep=0pt}
+\fancyhf{}
+\fancyhead[L]{\small Skull Game -- Rapport final}
+\fancyhead[R]{\small M1 MIAGE -- 2026--2027}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{2pt}
+\renewcommand{\arraystretch}{1.18}
+\definecolor{univBlue}{HTML}{2D5AA7}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Skull Game : rapport final de projet},pdfauthor={Kamilia Hacini, Rayane Touak, Maxime Villain, Eric Payen et Rania Zakraf}}
+\setlength{\emergencystretch}{2em}
 \usetikzlibrary{positioning, arrows.meta, calc, fit}
 \definecolor{cbBlue}{HTML}{56B4E9}
 \definecolor{cbOrange}{HTML}{E69F00}

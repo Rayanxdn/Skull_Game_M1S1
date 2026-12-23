@@ -1,6 +1,4 @@
-Conformément au sujet, voici les prompts fournis à des IA génératives, regroupés par membre.
-Quand un membre a transmis un résumé de ses usages plutôt que le texte exact de chaque
-message, c'est indiqué.
+Cette annexe présente les outils d'intelligence artificielle générative utilisés au cours du projet ainsi qu'une synthèse des principaux usages déclarés par chaque membre de l'équipe. Quand un membre a transmis un résumé plutôt que le texte exact de chaque message, c'est indiqué.
 
 \subsection{Maxime}
 Outil : version gratuite de Gemini. Résumé transmis par Maxime des prompts qu'il pouvait faire à l'IA :
@@ -36,7 +34,23 @@ sans afficher le secret. »
 Tous les tests ont été joués par moi sur l'application réelle, avec mes propres comptes de test,
 et chaque résultat et chaque capture viennent de ce que j'ai vu à l'écran.
 
-\subsection{Rayane, Eric et Kamilia}
+\clearpage
+\subsection{Kamilia}
+\textbf{Outils utilisés :} Claude (principalement) et NotebookLM.
+
+Claude a été utilisé pour accompagner le développement, la compréhension du code et la résolution de problèmes techniques. NotebookLM a accompagné la réflexion sur les choix UX/UI et l'élaboration du prototype Figma avant le développement des interfaces.
+
+\textbf{Principaux prompts, reformulés par catégorie :}
+\begin{itemize}
+\item \textbf{Respect du cahier des charges :} « Vérifie si la fonctionnalité X répond aux consignes et aux exigences du sujet. » (Ex. moteur de jeu, messagerie de tournoi.)
+\item \textbf{Compréhension et structuration :} « Aide-moi à comprendre et à structurer le fonctionnement de X. » (Ex. moteur des règles du jeu, gestion des phases.)
+\item \textbf{Sécurité et bonnes pratiques :} « Établis une liste des règles de sécurité à respecter pour X. » (Ex. contrôle des accès, protection des données des joueurs.)
+\item \textbf{Intégration frontend/backend :} « Propose-moi une manière de connecter la fonctionnalité X aux API REST du backend. » (Ex. Mon compte, messagerie.)
+\item \textbf{Analyse et débogage :} « Analyse l'erreur X et propose-moi une solution adaptée à l'architecture existante. »
+\item \textbf{Conception UX/UI et prototypage :} « Aide-moi à définir des choix UX/UI adaptés au jeu Skull et à structurer un prototype Figma avant le développement des interfaces. »
+\end{itemize}
+
+\subsection{Rayane et Eric}
 Chacun a transmis un résumé de ses usages, identique à celui de Maxime : génération de javadoc,
 requêtes SQL pour des données de test ou des vérifications, débogage à partir de messages
 d'erreur, analyse de logs, compréhension de code collé et aide à la programmation. Les prompts
