@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\input{header}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{0.25cm}
+  \includegraphics[width=4.5cm]{logo-universite-orleans.png}\par
+  \vspace{0.45cm}
+  {\large\bfseries Université d'Orléans\par}
+  \vspace{0.12cm}
+  {\large Master 1 MIAGE\par}
+  \vspace{0.15cm}
+  {Année universitaire 2026--2027\par}
+  \vfill
+  {\large\bfseries RAPPORT FINAL DE PROJET\par}
+  \vspace{0.5cm}
+  {\color{univBlue}\rule{0.8\textwidth}{1.2pt}\par}
+  \vspace{0.32cm}
+  {\fontsize{36}{42}\selectfont\bfseries Skull Game\par}
+  \vspace{0.35cm}
+  {\Large Conception et développement d'une application web de jeu multijoueur\par}
+  \vspace{0.32cm}
+  {\color{univBlue}\rule{0.8\textwidth}{1.2pt}\par}
+  \vfill
+  {\large\bfseries Réalisé par\par}
+  \vspace{0.28cm}
+  {\large
+   Kamilia HACINI\\[3pt]
+   Rayane TOUAK\\[3pt]
+   Maxime VILLAIN\\[3pt]
+   Eric PAYEN\\[3pt]
+   Rania ZAKRAF\par}
+  \vspace{0.8cm}
+  {\bfseries Enseignant encadrant\par}
+  \vspace{0.15cm}
+  {Jolan Philippe\par}
+  \vfill
+  {Décembre 2026\par}
+  \vspace{0.15cm}
+  {\small\href{https://github.com/Rayanxdn/Skull_Game_M1S1}{Dépôt GitHub du projet}\par}
+\end{center}
+\end{titlepage}
+\pagenumbering{roman}
+\thispagestyle{plain}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{fancy}
+
+\section{Introduction}
+\label{sec:introduction}
+\input{sections/1-introduction}
+
+\section{Organisation}
+\label{sec:organisation}
+\input{sections/2-organisation}
+
+\section{Production}
+\label{sec:production}
+\input{sections/3-production}
+
+\section{Conclusion}
+Ce projet nous a permis de concevoir et de développer une application web multijoueur reposant sur une architecture de services REST, en mobilisant les connaissances acquises au cours du Master MIAGE.
+
+La réalisation progressive des trois lots a permis d'intégrer la gestion des utilisateurs, la sécurité, le moteur de jeu, les intelligences artificielles, le classement, la boutique et les fonctionnalités complémentaires.
+
+Au-delà de la réalisation technique, ce projet a constitué une expérience de développement collaboratif, de gestion des dépendances, d'intégration continue et de qualification logicielle.
+
+Les perspectives d'amélioration identifiées concernent principalement le renforcement de la couverture des tests, l'harmonisation de certains comportements entre les services et l'optimisation de l'expérience utilisateur.
+
+\phantomsection
+\addcontentsline{toc}{section}{Références}
+\bibliographystyle{plain}
+\bibliography{bibliographie}
+
+\clearpage
+\appendix
+\section{Prompts fournis à des IA génératives}
+\label{sec:annexe-prompts}
+\begingroup
+\small
+\input{sections/4-annexe}
+\endgroup
+
+\end{document}

@@ -1,0 +1,57 @@
+Cette annexe présente les outils d'intelligence artificielle générative utilisés au cours du projet ainsi qu'une synthèse des principaux usages déclarés par chaque membre de l'équipe. Quand un membre a transmis un résumé plutôt que le texte exact de chaque message, c'est indiqué.
+
+\subsection{Maxime}
+Outil : version gratuite de Gemini. Résumé transmis par Maxime des prompts qu'il pouvait faire à l'IA :
+\begin{itemize}
+\item « Génère la javadoc pour X classe sans toucher au code », avec la classe en question
+ou juste une méthode. Fait à partir du Lot~2.
+\item « Génère la requête SQL pour X besoin », par exemple pour ajouter des données de test ou
+vérifier l'état d'une donnée à un moment donné, afin de comparer ce que le site affiche
+avec ce qu'il doit vraiment afficher.
+\item Débogage : il donne un message d'erreur et demande d'où il vient, de quel service, puis
+des indications pour le corriger si besoin.
+\item Analyse des logs : sa machine étant parfois lente, les services mettaient du temps à
+démarrer complètement ; il envoie les logs d'un ou plusieurs services pour savoir tout de
+suite si le problème vient de la lenteur ou du code.
+\item Compréhension de code : il colle une classe ou une méthode pour en obtenir un résumé rapide.
+\item Aide à la programmation : « j'ai X fonctionnalité à développer, aide-moi à
+écrire, compléter, ajuster ou corriger une portion de code », beaucoup utilisé sur le front
+au Lot~3.
+\end{itemize}
+
+\subsection{Rania}
+Outil : Claude, dans une même conversation conservée en entier. Résumé des prompts, par thème :
+\begin{itemize}
+\item « Aide-moi à rédiger le plan de tests, le descriptif et le rapport de tests du lot »,
+à partir des contrats et des résultats que je colle.
+\item « Donne-moi la commande pour X » (Git, Docker Compose, \texttt{curl}, \texttt{./mvnw}),
+une étape à la fois, avec le nom exact du fichier ou de la capture.
+\item « Aide-moi à écrire un script qui fabrique un jeton de service pour tester le ladder
+sans afficher le secret. »
+\item « Aide-moi à écrire le rapport final en LaTeX avec le modèle du professeur. »
+\item « Fais-moi des fiches de questions et réponses pour préparer l'oral. »
+\end{itemize}
+Tous les tests ont été joués par moi sur l'application réelle, avec mes propres comptes de test,
+et chaque résultat et chaque capture viennent de ce que j'ai vu à l'écran.
+
+\clearpage
+\subsection{Kamilia}
+\textbf{Outils utilisés :} Claude (principalement) et NotebookLM.
+
+Claude a été utilisé pour accompagner le développement, la compréhension du code et la résolution de problèmes techniques. NotebookLM a accompagné la réflexion sur les choix UX/UI et l'élaboration du prototype Figma avant le développement des interfaces.
+
+\textbf{Principaux prompts, reformulés par catégorie :}
+\begin{itemize}
+\item \textbf{Respect du cahier des charges :} « Vérifie si la fonctionnalité X répond aux consignes et aux exigences du sujet. » (Ex. moteur de jeu, messagerie de tournoi.)
+\item \textbf{Compréhension et structuration :} « Aide-moi à comprendre et à structurer le fonctionnement de X. » (Ex. moteur des règles du jeu, gestion des phases.)
+\item \textbf{Sécurité et bonnes pratiques :} « Établis une liste des règles de sécurité à respecter pour X. » (Ex. contrôle des accès, protection des données des joueurs.)
+\item \textbf{Intégration frontend/backend :} « Propose-moi une manière de connecter la fonctionnalité X aux API REST du backend. » (Ex. Mon compte, messagerie.)
+\item \textbf{Analyse et débogage :} « Analyse l'erreur X et propose-moi une solution adaptée à l'architecture existante. »
+\item \textbf{Conception UX/UI et prototypage :} « Aide-moi à définir des choix UX/UI adaptés au jeu Skull et à structurer un prototype Figma avant le développement des interfaces. »
+\end{itemize}
+
+\subsection{Rayane et Eric}
+Chacun a transmis un résumé de ses usages, identique à celui de Maxime : génération de javadoc,
+requêtes SQL pour des données de test ou des vérifications, débogage à partir de messages
+d'erreur, analyse de logs, compréhension de code collé et aide à la programmation. Les prompts
+sont donc ceux listés ci-dessus pour Maxime.
